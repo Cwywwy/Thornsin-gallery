@@ -1,0 +1,133 @@
+# ThornSin 画廊工具 执行计划书
+
+- 创建日期：2026-12-01
+- 项目目录：`D:\111\game\ThornSin\ThornSinGallery\`
+- 状态：待用户确认
+- 分支策略：项目内 git init，主干 main，工作分支 feature/gallery-mod
+
+## 1. 目标与范围
+
+为 Unity IL2CPP 游戏 ThornSin（ScarletPaper 制作，本机版本对应 v0.7.5）制作画廊/观看工具：
+
+- 浏览全部 CG（静态图），按场景/章节分类，不漏不重；
+- 播放 ACT 动作动画（角色 Spine 骨骼动画 / CG 演出）；
+- 游戏内随时呼出画廊（快捷键），不重启游戏；
+- 游戏本体零影响（可正常游玩、存档不受影响）。
+
+范围外：剧情文本回想、音频提取播放、向他人分发素材（仅个人使用）。
+
+## 2. 需求访谈结论（已与用户确认）
+
+| 维度 | 结论 |
+| --- | --- |
+| 目标 | CG 图 + ACT 动作动画都要，随时能看能播 |
+| 输出格式 | 先找 GitHub 现成方案，找不到就做游戏内 Mod（用户答「先5后3」） |
+| 约束 | 允许修改游戏目录装入 Mod 加载器；游戏必须仍能正常玩 |
+| 成功标准 | 全部 CG 可浏览且分类清楚；动作动画可播放；游戏内随时呼出画廊；游戏本体零影响 |
+| 风险点 | 用户已全部接受：周期长不保证成功、版本更新需维护、仅个人使用、杀软白名单、可降级为解包+独立画廊 |
+
+## 3. 环境与版本
+
+| 项 | 值 | 说明 |
+| --- | --- | --- |
+| 游戏引擎 | Unity 2020.3.27（IL2CPP） | exe FileVersion 确认 |
+| 资源结构 | Addressables bundle | cg_assets_all.bundle（719MB）为 CG 包；characterres_assets_player/enemy 为角色动画包 |
+| 资源类型 | Sprite/Texture2D、Spine（SpineAtlasAsset/SkeletonDataAsset）、Timeline、AnimationClip | 来自 catalog.json m_resourceTypes |
+| Python | 3.4.4（C:\Python34） | **过旧，本计划不依赖 Python**；需要脚本时用 Node |
+| Node | v26.13.1 | 用于索引/静态服务器脚本 |
+| .NET | dotnet 已安装（SDK 版本执行时确认，需 ≥6.0） | 用于构建 BepInEx 插件与 AssetRipper |
+| 磁盘 | D 盘剩余 532.3 GB | 解包全量约 10-30 GB，充足 |
+| 存档 | `%USERPROFILE%\AppData\LocalLow\ScarletPaper\ThornSin` | 已有 gamedata00.save，验收时备份对比 |
+| 已有痕迹 | imgui.ini 含 `[thornsin_cheat]` 窗口 | 证明 ImGui 游戏内覆盖层在本机可行；BepInEx 目前未安装 |
+
+## 4. 技术侦察结论
+
+- GitHub 现成工具：**[hqzzlys/ThornSin-Trainer-Toolbox](https://github.com/hqzzlys/ThornSin-Trainer-Toolbox)**（v1.0，MIT）——专为 ThornSin v0.7.5 制作的 BepInEx 工具箱：F5 游戏内中文面板、资源清单扫描导出、内嵌 AssetRipper 资源查看、FMOD 音频提取，含安装/卸载器。**它证明了 BepInEx 在本游戏可用，但没有画廊功能**，故采用「复用其底座 + 自研画廊」路线。
+- CG 资源形态：Timeline 演出（TimelineAsset + Cinemachine + Spine + Sprite），ACT 动作为 Spine 骨骼动画。外部播放 Spine 可用浏览器版 spine-player；游戏内播放走游戏自身的播放系统。
+- 方案定稿：
+  1. **先解包 + 独立网页画廊**（快速见效，也是降级兜底）；
+  2. **再做游戏内 BepInEx 画廊插件**（主目标，F9 呼出，调游戏自身系统播放）。
+
+## 5. 模块划分
+
+| 模块 | 职责 | 交互方式 | 状态 |
+| --- | --- | --- | --- |
+| gallery_core（Core） | 资源索引数据模型：CG/动画清单、分类、资产路径映射（JSON schema + Node 索引构建脚本） | 被 web_gallery 与 bepinex_gallery 共同消费 | 新增 |
+| extract_tool | 调用 AssetRipper 解包 cg/characterres bundle，导出 PNG 与 Spine JSON/atlas，生成索引 | 产出 → gallery_core 索引 + web_gallery/assets | 新增 |
+| web_gallery | 静态网页画廊：分类缩略图、大图浏览、Spine 动画播放，本地静态服务器 | 消费 gallery_core 索引 | 新增 |
+| bepinex_gallery | 游戏内画廊插件（C# net6.0，BepInEx 6 IL2CPP + Il2CppInterop，ImGui UI，F9 呼出，调用游戏自身 CG/Spine 播放系统） | 游戏运行时加载；独立于 web_gallery | 新增 |
+| docs | 计划书、README、CHANGELOG、测试报告、第三方许可说明 | — | 新增 |
+
+Core 稳定、Modules 可独立启停：卸载 web_gallery 不影响插件，反之亦然。
+
+## 6. 阶段拆分
+
+### Phase 0 侦察与地基（预期 0.5-1 小时）
+- 确认游戏精确版本（0.7.x 具体值）；备份存档与游戏关键文件清单；
+- 下载并安装 ThornSin-Trainer-Toolbox v1.0（或等价 BepInEx 6 IL2CPP 包）到游戏目录，验证游戏正常启动、F5 面板可用、主线与存档无损；
+- 克隆工具箱源码仓库到 docs/references/ 作为逆向参考（MIT）。
+- **完成标准**：BepInEx 就绪；游戏启动、游玩、存档全正常（与安装前行为一致）。
+- **产出**：安装说明、验证记录、游戏目录变更清单。
+
+### Phase 1 资源清点与外部网页画廊（预期 1-2 小时）
+- AssetRipper 解包 cg_assets_all.bundle 与 characterres_assets_player/enemy.bundle；
+- Node 脚本建立 CG 清单（分组/命名/路径）与 Spine 动画清单；
+- 制作静态网页画廊：分类、缩略图、大图、Spine 动画播放（spine-web-player），Node 本地静态服务器启动脚本。
+- **完成标准**：浏览器中可分类浏览全部 CG；Spine 动作可播放；清单与 AssetRipper 导出对账无漏。
+- **产出**：web_gallery 全量静态站点 + 索引 JSON。
+
+### Phase 2 游戏内画廊插件（核心，预期 3-6 小时，不保证一次成功）
+- 用工具箱构建流程生成 BepInEx\interop（Il2CppInterop 互操作程序集）；
+- 逆向定位游戏 CG 播放系统（CG 场景/管理器类、Timeline/Spine 播放入口）与角色 Spine 动画入口；
+- 编写 GalleryPlugin：F9 呼出 ImGui 画廊 UI，分类列表、点击播放 CG/ACT 动画、Esc/再次 F9 退出、退出后恢复游戏状态；
+- 与 Phase 1 清单共用索引数据（随插件 JSON）。
+- **完成标准**：游戏内随时呼出；全部 CG 可播；ACT 动作可播；退出画廊后游戏零影响。
+- **产出**：bepinex_gallery 源码 + 编译 DLL + 安装脚本。
+
+### Phase 3 验收与收尾（预期 0.5 小时）
+- 双端验收（网页画廊 + 游戏内插件）按成功标准逐项核对；
+- 游戏本体零影响验证（存档备份前后对比、无插件状态行为一致）；
+- 测试报告、README、CHANGELOG、计划归档到 .github/plans/done/。
+
+## 7. 测试策略
+
+- 本体零影响：安装前后分别启动游戏进入同一存档对比行为；卸载回滚测试；
+- 画廊完整性：CG 总数/分类与 AssetRipper 清单对账，无漏无重；
+- 播放测试：每种 CG 类型抽样播放；Spine 动画循环/切换/退出；
+- 边界用例：空场景呼出、战斗中呼出、CG 播放中切场景、连续呼出/关闭；
+- 失败详情写入 tests/reports/<时间戳>.report-<次数>.md，全部通过才交付。
+
+## 8. 风险与限制
+
+| 风险 | 应对 |
+| --- | --- |
+| IL2CPP 逆向不确定，CG 播放系统定位困难 | 用户已接受；Phase 1 外部画廊保底；最多两轮降级尝试 |
+| 游戏版本非 0.7.5 或后续更新 | Phase 0 先精确核对版本；插件锁定 v0.7.5 并在 README 注明 |
+| BepInEx 被杀软拦截 | 安装时提示白名单（用户已接受） |
+| Spine 版本差异导致外部播放器不兼容 | 以 AssetRipper 导出版本实测为准，必要时选对应 spine-player 版本 |
+| 版权 | 仅个人使用、不分发素材；项目仓库不含任何提取资源 |
+
+## 9. 预计新增/修改/删除文件清单
+
+新增（`D:\111\game\ThornSin\ThornSinGallery\`）：
+- `.github/plans/2026-12-01-thornsin-gallery.md`（本计划）
+- `README.md`、`CHANGELOG.md`、`.gitignore`
+- `gallery_core/index_schema.json`、`gallery_core/index_builder.mjs`
+- `extract_tool/`（AssetRipper 下载与调用脚本）
+- `web_gallery/index.html`、`web_gallery/app.js`、`web_gallery/style.css`、`web_gallery/start_server.mjs`、`web_gallery/data/*.json`
+- `bepinex_gallery/`（csproj、Plugin 源码、JSON 索引、安装脚本）
+- `docs/references/`（工具箱源码克隆等参考）
+- `tests/reports/*`
+
+修改（游戏目录 `D:\111\game\ThornSin\`，全部可逆、可卸载）：
+- 新增 `BepInEx/`、`winhttp.dll`、`doorstop_config.ini`、`changelog.txt` 等 BepInEx 加载器文件
+- 游戏原始文件一律不改、不删
+
+删除：无（卸载 = 移除上述新增文件即还原）。
+
+## 10. 交付与验收标准（对应访谈结论）
+
+1. 网页画廊可分类浏览全部 CG，无漏无重 → 对应「全部 CG 可浏览且分类清楚」；
+2. Spine ACT 动作在网页与游戏内均可播放 → 对应「动作动画可播放」；
+3. 游戏内 F9 随时呼出画廊 → 对应「游戏内随时呼出画廊」；
+4. 卸载后游戏目录恢复原状、存档无变化 → 对应「游戏本体零影响」。
