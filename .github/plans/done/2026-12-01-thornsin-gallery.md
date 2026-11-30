@@ -2,7 +2,7 @@
 
 - 创建日期：2026-12-01
 - 项目目录：`D:\111\game\ThornSin\ThornSinGallery\`
-- 状态：待用户确认
+- 状态：已完成（Phase 0 ✅ / Phase 1 ✅ / Phase 2 ✅ / Phase 3 ✅，2026-12-01 归档到 .github/plans/done/）
 - 分支策略：项目内 git init，主干 main，工作分支 feature/gallery-mod
 
 ## 1. 目标与范围
@@ -48,6 +48,13 @@
   1. **先解包 + 独立网页画廊**（快速见效，也是降级兜底）；
   2. **再做游戏内 BepInEx 画廊插件**（主目标，F9 呼出，调游戏自身系统播放）。
 
+### Phase 2 前置侦察结论（2026-12-01 实测）
+
+- **CG 场景位置**：7 个 CG 场景（Assets/Scenes/{CG000,CG001,CG002,CG_Girl01,CG_Goblin01,CG_GoblinRide,CG_Boss04End01}.unity）全部位于 `sceneother_scenes_all.bundle`（133.8MB，含 Title/Loading/Settlement/Opening/Home 等）；scene0-4 为关卡、scenestory 为 LvStory000-002。
+- **游戏内脚本地图**（Il2CppDumper v6.7.46 全量 dump 在 docs/references/il2cpp_dump/）：CG 播放核心类 = `CGCtrl`（ACT 场景控制器：ani/skeleton/inputCtrl/progress 等）、`CGCtrlSimple`、`EnteractCGCtrl`（互动 ACT：progressBar/ChangeSkin/ColiderCheck）；`GameManager.MoveToEndCG()`/`MoveBackToScene()`；`DialogueEvent`（playOnStart/dialogueGraph/onEndEvent，cg_assets_all 内 prefab，运行时实例化）；`BigDialogueUI` 对话系统。
+- **资源加载键（决定性）**：Addressables 目录中每个 Spine 角色都有现成 **SkeletonDataAsset 资产**（Spine.Unity），路径键 = 资产路径。共 **76 组**：CG 17 组（`Assets/ResThornSin/Art/CG/<组>/<组>_SkeletonData.asset`：HCG01/HCG01_ride/HCG00/HCG02/Breastfeeding01/GoblinCG01/NPC_H_001-003/PassageCG01-02/Remember1/shop_cg_01-05）、玩家 5 组（Player01/respawn/Menu_Stand/Mouth/vagina）、敌人 54 组（Boss_01-04 各战斗+H 变体、Enemy_001-020 各战斗+H 变体及 Boss_04 攻击物件）。资产自带 atlas/material/贴图依赖链。
+- **插件架构定稿（L2 资源直载路线）**：`Addressables.LoadAssetAsync<SkeletonDataAsset>(路径键)` → 新建 GameObject + `AddComponent<SkeletonAnimation>()`（spine-unity 运行时，游戏内置）→ `AnimationState.SetAnimation(0, 动画名, loop)`。动画名运行时从 SkeletonDataAsset.GetSkeletonData(false).Animations 枚举，无需内置清单。UI 用 Unity OnGUI（零第三方依赖，比 ImGui 稳）；F9 呼出、分类列表 + 动画列表 + 播放控制。不加载 CG 场景（避免游戏状态副作用），CG/ACT 统一走 Spine 直载。
+
 ## 5. 模块划分
 
 | 模块 | 职责 | 交互方式 | 状态 |
@@ -68,26 +75,39 @@ Core 稳定、Modules 可独立启停：卸载 web_gallery 不影响插件，反
 - 克隆工具箱源码仓库到 docs/references/ 作为逆向参考（MIT）。
 - **完成标准**：BepInEx 就绪；游戏启动、游玩、存档全正常（与安装前行为一致）。
 - **产出**：安装说明、验证记录、游戏目录变更清单。
+- **实际结果**：BepInEx 6.0.0-be.697 注入成功，ThornSin Trainer 1.0.0 加载（F5 面板），游戏正常退出，存档前后哈希一致。
 
-### Phase 1 资源清点与外部网页画廊（预期 1-2 小时）
-- AssetRipper 解包 cg_assets_all.bundle 与 characterres_assets_player/enemy.bundle；
+### Phase 1 资源清点与外部网页画廊（预期 1-2 小时）✅ 已完成
+- AssetRipper 解包 cg_assets_all.bundle 与 characterres_assets_player/enemy.bundle；→ 实际采用 UnityPy 1.25.4（随包 AssetRipper 无 CLI），产出 _images/_textassets/_typetree/manifest.json；
 - Node 脚本建立 CG 清单（分组/命名/路径）与 Spine 动画清单；
-- 制作静态网页画廊：分类、缩略图、大图、Spine 动画播放（spine-web-player），Node 本地静态服务器启动脚本。
+- 制作静态网页画廊：分类、缩略图、大图、Spine 动画播放（spine-web-player 4.2.120，与游戏数据 spine 4.2.20 原生兼容），Node 本地静态服务器启动脚本。
 - **完成标准**：浏览器中可分类浏览全部 CG；Spine 动作可播放；清单与 AssetRipper 导出对账无漏。
 - **产出**：web_gallery 全量静态站点 + 索引 JSON。
+- **实际结果**：index.json 130 项（spine_cg 17 / spine_enemy 55 / spine_player 4 / stills_cg 3 帧组 / stills_other 51）；76 组 Spine 骨架经 check_all.js 批量解析全部 OK；无头 Edge 真实渲染 SUCCESS；服务器 130 缩略图全部 200。
 
-### Phase 2 游戏内画廊插件（核心，预期 3-6 小时，不保证一次成功）
-- 用工具箱构建流程生成 BepInEx\interop（Il2CppInterop 互操作程序集）；
-- 逆向定位游戏 CG 播放系统（CG 场景/管理器类、Timeline/Spine 播放入口）与角色 Spine 动画入口；
-- 编写 GalleryPlugin：F9 呼出 ImGui 画廊 UI，分类列表、点击播放 CG/ACT 动画、Esc/再次 F9 退出、退出后恢复游戏状态；
-- 与 Phase 1 清单共用索引数据（随插件 JSON）。
+### Phase 2 游戏内画廊插件（核心）✅ 已完成
+- 已完成：逆向定位（CG 场景位置、CGCtrl/DialogueEvent 体系、76 组 SkeletonDataAsset 路径键）——见上文「Phase 2 前置侦察结论」；
+- 构建环境：本地安装 .NET 6 SDK（`tools/dotnet-sdk/`，不动系统目录）；
+- 编写 GalleryPlugin（C# net6.0，BepInEx 6 IL2CPP + Il2CppInterop）：
+  - F9 呼出/关闭 Unity OnGUI 画廊 UI（分类列表：CG 17 / 玩家 5 / 敌人 54）；
+  - `Addressables.LoadAssetAsync<SkeletonDataAsset>` + `SkeletonAnimation` 播放所选动画（运行时枚举动画名）；
+  - 退出时销毁临时对象、恢复输入状态，全程不触碰存档；
+- 安装 = 编译 DLL 复制到 `BepInEx/plugins/ThornSinGallery/`，卸载 = 删除该目录。
 - **完成标准**：游戏内随时呼出；全部 CG 可播；ACT 动作可播；退出画廊后游戏零影响。
-- **产出**：bepinex_gallery 源码 + 编译 DLL + 安装脚本。
+- **实际结果（2026-12-01）**：
+  - 环境：本地 .NET SDK 6.0.428（tools/dotnet-sdk/，未动系统目录）；插件直接引用 BepInEx core/interop 程序集，无需 nuget。
+  - 实现：`bepinex_gallery/GalleryPlugin.cs`（`BasePlugin.Load()` 挂 `GalleryBehaviour`）+ `GalleryBehaviour.cs`（约 800 行，全 GUI.* 立即模式 UI：三栏布局 = 分类页签/组列表、中央渲染窗、动画与皮肤列表；`Addressables.LoadAssetAsync<SkeletonDataAsset>` → `SkeletonAnimation` + 正交相机 + RenderTexture；按 MeshRenderer.bounds 自适应纵横比与取景，皮肤切换后重取景）。
+  - 键表：真实 Addressables 键来自 catalog.json 的二进制键表（脚本 `parse_catalog_full.py` + `remap_keys.py`），生成 `GalleryData.cs`（76 组：CG 17 / Player 5 / Enemy 54）。
+  - 关键结论：①本作 Active Input Handling=Input System，IMGUI 鼠标事件不可靠 → 以键盘（Keyboard.current + IMGUI KeyDown 双通道）为主、鼠标点击为辅；②GUILayout 被 IL2CPP strip（GUILayoutEntry 缺失）→ 只用 GUI.* 立即模式；③`AsyncOperationHandle.IsValid()` 对 default 值抛 NRE → 自维护布尔；④Spine 数据 4.2.20 与游戏内 spine-unity 4.2 运行时原生兼容。
+  - 验证：`GALLERY_TEST_ALL=1` 全量自检 **76/76 组加载成功（ok=76 fail=0）**，每组动画/皮肤枚举正常；截图抽验 CG（HCG01、Breastfeeding_01）、玩家（Player01：idle + _fullskin/_origin）、敌人（Boss_04_H01、H_020）渲染正确。
+  - 安装 = 复制 `ThornSinGallery.dll`（+pdb）到 `BepInEx/plugins/ThornSinGallery/`；卸载 = 删除该目录。
+- **产出**：bepinex_gallery 源码 + 编译 DLL + 安装/卸载脚本。
 
-### Phase 3 验收与收尾（预期 0.5 小时）
+### Phase 3 验收与收尾 ✅ 已完成
 - 双端验收（网页画廊 + 游戏内插件）按成功标准逐项核对；
 - 游戏本体零影响验证（存档备份前后对比、无插件状态行为一致）；
 - 测试报告、README、CHANGELOG、计划归档到 .github/plans/done/。
+- **实际结果（2026-12-01）**：存档零影响（gamedata00.save SHA256 C7973F56… 与安装前基线一致、globaldata.save B441F27E… 一致）；卸载回滚测试通过（移走插件目录后游戏正常启动，仅 Trainer 加载、无报错，恢复后正常）；验收报告 `tests/reports/2026-12-01-07-38.report-1.md`；截图 `tests/reports/shot-gallery-*.png`。已知限制：标题界面鼠标点击偶发不灵，操作以 F9 + 键盘为主。
 
 ## 7. 测试策略
 

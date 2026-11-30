@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThornSin 画廊</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="vendor/spine-player.css">
+</head>
+<body>
+<header>
+  <h1>ThornSin 画廊</h1>
+  <div id="toolbar">
+    <input id="search" type="search" placeholder="搜索名称…">
+    <select id="category"></select>
+    <span id="stats"></span>
+  </div>
+</header>
+<main id="grid"></main>
+<div id="viewer" class="hidden">
+  <div id="viewer-top">
+    <span id="viewer-title"></span>
+    <button id="viewer-close" title="关闭">✕</button>
+  </div>
+  <div id="viewer-body"></div>
+  <div id="viewer-nav">
+    <button id="nav-prev">◀ 上一个</button>
+    <span id="viewer-pos"></span>
+    <button id="nav-next">下一个 ▶</button>
+  </div>
+</div>
+<div id="loading" class="hidden">加载中…</div>
+<script src="vendor/spine-player.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>

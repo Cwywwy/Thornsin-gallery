@@ -1,0 +1,102 @@
+{
+ "-8969838102385162444": {
+  "class": "ShadowsMidtonesHighlights",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "-6482561452368747536": {
+  "class": "ObjectTrigger",
+  "ns": ""
+ },
+ "-6123209036660115946": {
+  "class": "Bloom",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "-5402563448347134832": {
+  "class": "CinemachinePostProcessing",
+  "ns": "Cinemachine.PostFX"
+ },
+ "-4476214662336307861": {
+  "class": "Tonemapping",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "-4218646418832036569": {
+  "class": "CinemachineVirtualCamera",
+  "ns": "Cinemachine"
+ },
+ "-4175427079884003143": {
+  "class": "Vignette",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "-2808587645800215649": {
+  "class": "SimplePicCtrl",
+  "ns": ""
+ },
+ "-2422239662010854632": {
+  "class": "MotionBlur",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "-1936152573346286241": {
+  "class": "CinemachineBlendListCamera",
+  "ns": "Cinemachine"
+ },
+ "-1873089606238441095": {
+  "class": "CinemachineVolumeSettings",
+  "ns": "Cinemachine.PostFX"
+ },
+ "-196958613234338728": {
+  "class": "Volume",
+  "ns": "UnityEngine.Rendering"
+ },
+ "611471210327989785": {
+  "class": "ColorAdjustments",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "1008803689438726606": {
+  "class": "SpineAtlasAsset",
+  "ns": "Spine.Unity"
+ },
+ "1206983720893999492": {
+  "class": "UniversalAdditionalCameraData",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "4554676352285796699": {
+  "class": "VolumeProfile",
+  "ns": "UnityEngine.Rendering"
+ },
+ "5155211351789178306": {
+  "class": "CinemachinePipeline",
+  "ns": "Cinemachine"
+ },
+ "5453798535100951148": {
+  "class": "DialogueEvent",
+  "ns": ""
+ },
+ "5977493097823494032": {
+  "class": "DepthOfField",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "6575507587308341833": {
+  "class": "CinemachineBrain",
+  "ns": "Cinemachine"
+ },
+ "7452996613186858188": {
+  "class": "CinemachineFramingTransposer",
+  "ns": "Cinemachine"
+ },
+ "8271945870558901455": {
+  "class": "FilmGrain",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "8302033850027404168": {
+  "class": "SkeletonDataAsset",
+  "ns": "Spine.Unity"
+ },
+ "9013515809026270177": {
+  "class": "CinemachineImpulseListener",
+  "ns": "Cinemachine"
+ },
+ "9202454401006530641": {
+  "class": "SkeletonAnimation",
+  "ns": "Spine.Unity"
+ }
+}
