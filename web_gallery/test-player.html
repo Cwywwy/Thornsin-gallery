@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>player-check</title>
+<link rel="stylesheet" href="vendor/spine-player.css">
+<style>
+body { background: #111; }
+#host { width: 900px; height: 600px; }
+#result { color: #fff; font-size: 20px; font-family: monospace; }
+</style>
+</head>
+<body>
+<div id="host"></div>
+<div id="result">PENDING</div>
+<script>
+const jsonUrl = 'data/spine/sp_HCG01_3/skeleton.json';
+const atlasUrl = 'data/spine/sp_HCG01_3/skeleton.atlas';
+</script>
+<script src="vendor/spine-player.js"></script>
+<script>
+function report(s) { document.getElementById('result').textContent = s; }
+try {
+  new spine.SpinePlayer(document.getElementById('host'), {
+    skeleton: jsonUrl,
+    atlasUrl,
+    showControls: false,
+    alpha: true,
+    success: (p) => { report('SUCCESS'); },
+    error: (p, msg) => { report('ERROR ' + msg); },
+  });
+} catch (e) {
+  report('EXC ' + e.message);
+}
+</script>
+</body>
+</html>

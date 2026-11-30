@@ -1,0 +1,384 @@
+﻿{
+ "bundle": "D:\\111\\game\\ThornSin\\ThornSin_Data\\StreamingAssets\\aa\\StandaloneWindows64\\cg_assets_all.bundle",
+ "type_counts": {
+  "AnimationClip": 200,
+  "MonoBehaviour": 149,
+  "Texture2D": 80,
+  "Material": 55,
+  "GameObject": 38,
+  "Transform": 38,
+  "Sprite": 35,
+  "TextAsset": 34,
+  "MonoScript": 25,
+  "AnimatorController": 22,
+  "Camera": 4,
+  "SpriteRenderer": 3,
+  "SphereCollider": 2,
+  "Animator": 2,
+  "ParticleSystemRenderer": 1,
+  "Mesh": 1,
+  "MeshRenderer": 1,
+  "AssetBundle": 1,
+  "MeshFilter": 1,
+  "ParticleSystem": 1
+ },
+ "samples": {
+  "AnimationClip": [
+   {
+    "path_id": -9214635107385034808,
+    "name": "Mix/revolving_weapon_mix_oestrus"
+   },
+   {
+    "path_id": -9135808258135915691,
+    "name": "2(loop)"
+   },
+   {
+    "path_id": -9105398573231734277,
+    "name": "detail"
+   },
+   {
+    "path_id": -9016628713939161951,
+    "name": "6(loop)"
+   },
+   {
+    "path_id": -8903658735340932169,
+    "name": "18(loop)"
+   },
+   {
+    "path_id": -8782814701554377317,
+    "name": "hurt_2"
+   }
+  ],
+  "Sprite": [
+   {
+    "path_id": -9197402037033635753,
+    "name": "RememberCG04_10"
+   },
+   {
+    "path_id": -9195321337589507475,
+    "name": "bandit"
+   },
+   {
+    "path_id": -8479379343225985524,
+    "name": "RememberCG04_8"
+   },
+   {
+    "path_id": -8170922730742668496,
+    "name": "12"
+   },
+   {
+    "path_id": -7902704138017397847,
+    "name": "RememberCG03_7"
+   },
+   {
+    "path_id": -7692170272146378613,
+    "name": "RememberCG04_7"
+   }
+  ],
+  "MonoBehaviour": [
+   {
+    "path_id": -9187684575762638461,
+    "name": "DepthOfField"
+   },
+   {
+    "path_id": -9171189483663703819,
+    "name": null
+   },
+   {
+    "path_id": -8826576828994160783,
+    "name": "HCG01_ride_Atlas"
+   },
+   {
+    "path_id": -8746303655767561978,
+    "name": "FilmGrain"
+   },
+   {
+    "path_id": -8722976098847748122,
+    "name": null
+   },
+   {
+    "path_id": -8283240678795933544,
+    "name": null
+   }
+  ],
+  "Material": [
+   {
+    "path_id": -9136716625404024375,
+    "name": "mat_vfx-ult_particle_sprite_leaf2-alpha-1.0"
+   },
+   {
+    "path_id": -8795741567403378260,
+    "name": "shop_cg_03_shop_cg_03_2"
+   },
+   {
+    "path_id": -8063405336658644476,
+    "name": "PassageCG02_PassageCG02_3"
+   },
+   {
+    "path_id": -7133924729505889914,
+    "name": "GoblinCG_01_GoblinCG_01-Multiply"
+   },
+   {
+    "path_id": -6507309434904417751,
+    "name": "HCG01_ride_HCG01_ride_10"
+   },
+   {
+    "path_id": -6250948726273657094,
+    "name": "shop_cg_05_shop_cg_05-Multiply"
+   }
+  ],
+  "TextAsset": [
+   {
+    "path_id": -9047830360913782388,
+    "name": "shop_cg_02.atlas"
+   },
+   {
+    "path_id": -8854029371122520809,
+    "name": "HCG_02.atlas"
+   },
+   {
+    "path_id": -7957200416023731532,
+    "name": "Breastfeeding_01"
+   },
+   {
+    "path_id": -7899068481102205466,
+    "name": "Remember1"
+   },
+   {
+    "path_id": -7732467046031522016,
+    "name": "Remember1.atlas"
+   },
+   {
+    "path_id": -7662963952433297380,
+    "name": "NPC_H_001"
+   }
+  ],
+  "Texture2D": [
+   {
+    "path_id": -9017036890105901033,
+    "name": "HCG_02"
+   },
+   {
+    "path_id": -8949187166280701975,
+    "name": "bandit"
+   },
+   {
+    "path_id": -8910544051867475472,
+    "name": "RememberCG04_6"
+   },
+   {
+    "path_id": -8597430383796361518,
+    "name": "shop_cg_03"
+   },
+   {
+    "path_id": -8250417601650604185,
+    "name": "shop_cg_01_3"
+   },
+   {
+    "path_id": -8088092747352548902,
+    "name": "RememberCG03_2"
+   }
+  ],
+  "MonoScript": [
+   {
+    "path_id": -8969838102385162444,
+    "name": "ShadowsMidtonesHighlights"
+   },
+   {
+    "path_id": -6482561452368747536,
+    "name": "ObjectTrigger"
+   },
+   {
+    "path_id": -6123209036660115946,
+    "name": "Bloom"
+   },
+   {
+    "path_id": -5402563448347134832,
+    "name": "CinemachinePostProcessing"
+   },
+   {
+    "path_id": -4476214662336307861,
+    "name": "Tonemapping"
+   },
+   {
+    "path_id": -4218646418832036569,
+    "name": "CinemachineVirtualCamera"
+   }
+  ],
+  "GameObject": [
+   {
+    "path_id": -8903313181884024509,
+    "name": "CM vcam3"
+   },
+   {
+    "path_id": -8548278979354774959,
+    "name": "Remember2"
+   },
+   {
+    "path_id": -8216271390185552437,
+    "name": "Camera"
+   },
+   {
+    "path_id": -8141797331975245190,
+    "name": "cm"
+   },
+   {
+    "path_id": -7766479589249076475,
+    "name": "cm"
+   },
+   {
+    "path_id": -7594090564692603153,
+    "name": "Sphere Volume"
+   }
+  ],
+  "ParticleSystemRenderer": [
+   {
+    "path_id": -8222983860106677968,
+    "name": null
+   }
+  ],
+  "SpriteRenderer": [
+   {
+    "path_id": -7409249726557488109,
+    "name": null
+   },
+   {
+    "path_id": -2755142915862785440,
+    "name": null
+   },
+   {
+    "path_id": 8343748291285815505,
+    "name": null
+   }
+  ],
+  "Transform": [
+   {
+    "path_id": -7384469366602487221,
+    "name": null
+   },
+   {
+    "path_id": -6637932153335914505,
+    "name": null
+   },
+   {
+    "path_id": -6148179442754415906,
+    "name": null
+   },
+   {
+    "path_id": -5978286788619265522,
+    "name": null
+   },
+   {
+    "path_id": -5659865150484734866,
+    "name": null
+   },
+   {
+    "path_id": -5584281512225239787,
+    "name": null
+   }
+  ],
+  "Mesh": [
+   {
+    "path_id": -6501795375073311510,
+    "name": "Skeleton Prefab Mesh [Remember1]"
+   }
+  ],
+  "SphereCollider": [
+   {
+    "path_id": -4826590475099053232,
+    "name": null
+   },
+   {
+    "path_id": -3963995150960792153,
+    "name": null
+   }
+  ],
+  "AnimatorController": [
+   {
+    "path_id": -4443289701804460976,
+    "name": "HCG01_Controller"
+   },
+   {
+    "path_id": -3012438871877316859,
+    "name": "Remember1_Controller"
+   },
+   {
+    "path_id": -2908973269647971280,
+    "name": "shop_cg_02_Controller"
+   },
+   {
+    "path_id": -2284595247013230687,
+    "name": "HCG01RideAni"
+   },
+   {
+    "path_id": -1520196629066314025,
+    "name": "HCG01_ride_Controller"
+   },
+   {
+    "path_id": -1035482120830577802,
+    "name": "GoblinCG_01_Controller"
+   }
+  ],
+  "Camera": [
+   {
+    "path_id": -4155681252916694511,
+    "name": null
+   },
+   {
+    "path_id": -3358887081162343904,
+    "name": null
+   },
+   {
+    "path_id": -256573102303025087,
+    "name": null
+   },
+   {
+    "path_id": 4547968319690945973,
+    "name": null
+   }
+  ],
+  "MeshRenderer": [
+   {
+    "path_id": -1327892335855884487,
+    "name": null
+   }
+  ],
+  "AssetBundle": [
+   {
+    "path_id": 1,
+    "name": "30a9e7554e3895d73363a894e7124055.bundle"
+   }
+  ],
+  "MeshFilter": [
+   {
+    "path_id": 420458308344985332,
+    "name": null
+   }
+  ],
+  "Animator": [
+   {
+    "path_id": 3876269260164991409,
+    "name": null
+   },
+   {
+    "path_id": 8340529761808490545,
+    "name": null
+   }
+  ],
+  "ParticleSystem": [
+   {
+    "path_id": 7307050869860110286,
+    "name": null
+   }
+  ]
+ },
+ "container_count": 230,
+ "container_samples": [
+  "Assets/ResThornSin/Art/CG/ShopCG01/shop_cg_01_shop_cg_01_3.mat",
+  "Assets/ResThornSin/Art/CG/ShopCG05/shop_cg_05_Atlas.asset",
+  "Assets/ResThornSin/Art/CG/ShopCG02/shop_cg_02.atlas.txt",
+  "Assets/ResThornSin/Art/CG/HCG01/ride_spine/HCG01_ride_HCG01_ride_5.mat",
+  "Assets/ResThornSin/Art/CG/RememberCG03/RememberCG03_7.png",
+  "Assets/ResThornSin/Art/CG/HCG00/HCG_00_HCG_00_2-Multiply.mat"
+ ]
+}

@@ -2,7 +2,7 @@
 
 - 创建日期：2026-12-01
 - 项目目录：`D:\111\game\ThornSin\ThornSinGallery\`
-- 状态：待用户确认
+- 状态：执行中（Phase 0 ✅ 完成 / Phase 1 ✅ 完成 / Phase 2 进行中 / Phase 3 待开始）
 - 分支策略：项目内 git init，主干 main，工作分支 feature/gallery-mod
 
 ## 1. 目标与范围
@@ -68,13 +68,15 @@ Core 稳定、Modules 可独立启停：卸载 web_gallery 不影响插件，反
 - 克隆工具箱源码仓库到 docs/references/ 作为逆向参考（MIT）。
 - **完成标准**：BepInEx 就绪；游戏启动、游玩、存档全正常（与安装前行为一致）。
 - **产出**：安装说明、验证记录、游戏目录变更清单。
+- **实际结果**：BepInEx 6.0.0-be.697 注入成功，ThornSin Trainer 1.0.0 加载（F5 面板），游戏正常退出，存档前后哈希一致。
 
-### Phase 1 资源清点与外部网页画廊（预期 1-2 小时）
-- AssetRipper 解包 cg_assets_all.bundle 与 characterres_assets_player/enemy.bundle；
+### Phase 1 资源清点与外部网页画廊（预期 1-2 小时）✅ 已完成
+- AssetRipper 解包 cg_assets_all.bundle 与 characterres_assets_player/enemy.bundle；→ 实际采用 UnityPy 1.25.4（随包 AssetRipper 无 CLI），产出 _images/_textassets/_typetree/manifest.json；
 - Node 脚本建立 CG 清单（分组/命名/路径）与 Spine 动画清单；
-- 制作静态网页画廊：分类、缩略图、大图、Spine 动画播放（spine-web-player），Node 本地静态服务器启动脚本。
+- 制作静态网页画廊：分类、缩略图、大图、Spine 动画播放（spine-web-player 4.2.120，与游戏数据 spine 4.2.20 原生兼容），Node 本地静态服务器启动脚本。
 - **完成标准**：浏览器中可分类浏览全部 CG；Spine 动作可播放；清单与 AssetRipper 导出对账无漏。
 - **产出**：web_gallery 全量静态站点 + 索引 JSON。
+- **实际结果**：index.json 130 项（spine_cg 17 / spine_enemy 55 / spine_player 4 / stills_cg 3 帧组 / stills_other 51）；76 组 Spine 骨架经 check_all.js 批量解析全部 OK；无头 Edge 真实渲染 SUCCESS；服务器 130 缩略图全部 200。
 
 ### Phase 2 游戏内画廊插件（核心，预期 3-6 小时，不保证一次成功）
 - 用工具箱构建流程生成 BepInEx\interop（Il2CppInterop 互操作程序集）；
