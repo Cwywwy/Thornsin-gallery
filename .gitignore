@@ -2,3 +2,12 @@
 extract_tool/output/
 web_gallery/data/
 tools/downloads/
+tools/dotnet-sdk/
+tools/il2cppdumper/
+tools/_disabled_trainer/
+tools/_uninstall_hold/
+docs/references/
+tests/reports/save-backup-baseline/
+bepinex_gallery/bin/
+bepinex_gallery/obj/
+*.log

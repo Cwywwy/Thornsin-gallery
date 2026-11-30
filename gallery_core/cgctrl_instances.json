@@ -1,0 +1,1425 @@
+[
+ {
+  "path_id": 1041,
+  "go": "Renderer1",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 85
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "6714ad5002acff34984ea5f586494746",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1085,
+  "go": "ComboBonus",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 155
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "6714ad5002acff34984ea5f586494746",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "5838aa4bace5df64995298fd103740ef",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1089,
+  "go": "Image_23",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 160
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "6714ad5002acff34984ea5f586494746",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 998,
+  "go": "Spritesheet_Foliage_2",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 121
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 3,
+    "m_PathID": 2
+   },
+   "m_Name": ""
+  }
+ },
+ {
+  "path_id": 2039,
+  "go": "Text",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 54
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 7,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 2131,
+  "go": "Image_11",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 236
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 7,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 2152,
+  "go": "Image_24",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 269
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 6,
+    "m_PathID": 2
+   },
+   "m_Name": ""
+  }
+ },
+ {
+  "path_id": 144,
+  "go": "Lights",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 27
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "endGameOnEnd": 1,
+   "endEffect": {
+    "m_FileID": 0,
+    "m_PathID": 6
+   },
+   "uiTransitionEffect": {
+    "m_FileID": 0,
+    "m_PathID": 139
+   },
+   "loopTime": 5.0,
+   "rape_cnt_add": 1,
+   "prostitution_cnt_add": 0,
+   "vagina_exp_add": 1,
+   "vagina_cum_cnt_add": 1,
+   "blow_job_cnt_add": 0,
+   "oral_cum_cnt_add": 0,
+   "anal_cnt_add": 0,
+   "orgasm_cnt_add": 0
+  }
+ },
+ {
+  "path_id": 1174,
+  "go": "Lights",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 27
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1239,
+  "go": "Image",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 109
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1528,
+  "go": "Spritesheet_Foliage_1",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 33
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1603,
+  "go": "ornament_4",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 134
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1212,
+  "go": "Lights",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 27
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 4,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1275,
+  "go": "Text_1",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 105
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 4,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1159,
+  "go": "cm",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 31
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 7,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 6,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1228,
+  "go": "Spritesheet_Foliage_4",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 102
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 7,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 6,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 2265,
+  "go": "Renderer0",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 63
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 9,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 2389,
+  "go": "xbox",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 280
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 9,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1177,
+  "go": "Global Light 2D_far_1",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 35
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 6,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 4,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1248,
+  "go": "veryfar",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 107
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 6,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 4,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 119,
+  "go": "ornament_10",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 22
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "endGameOnEnd": 0,
+   "endEffect": {
+    "m_FileID": 0,
+    "m_PathID": 6
+   },
+   "uiTransitionEffect": {
+    "m_FileID": 0,
+    "m_PathID": 118
+   },
+   "loopTime": 5.0,
+   "rape_cnt_add": 0,
+   "prostitution_cnt_add": 0,
+   "vagina_exp_add": 0,
+   "vagina_cum_cnt_add": 0,
+   "blow_job_cnt_add": 0,
+   "oral_cum_cnt_add": 0,
+   "anal_cnt_add": 0,
+   "orgasm_cnt_add": 0
+  }
+ },
+ {
+  "path_id": 1254,
+  "go": "full_tree2_5",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 28
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 4,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 1317,
+  "go": "ornament_7",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 108
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 5,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": -1,
+   "in_trigger": 1,
+   "spawn_effect": {
+    "m_FileID": 4,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 864,
+  "go": "ornament_6",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 47
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "1787524c672552440b82b3a1fc208b5f",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    },
+    {
+     "m_AssetGUID": "476b66855bca35240aba1dcf040079be",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    },
+    {
+     "m_AssetGUID": "5ba16e9f6e154314d8f18448bc46b90a",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    },
+    {
+     "m_AssetGUID": "c24c5c7d49c3b7a45a252e34178b071a",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    },
+    {
+     "m_AssetGUID": "e0f3f7ea39a642147a0c82842c608b89",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 4,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": -2010817546970810937
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 894,
+  "go": "CM vcamOpening",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 77
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "5ba16e9f6e154314d8f18448bc46b90a",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 898,
+  "go": "Spritesheet_Foliage_2",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 82
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "5ba16e9f6e154314d8f18448bc46b90a",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 902,
+  "go": "ornament_7",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 86
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "ca13c95851fb2cc499a2f19a43743fbb",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": [
+      {
+       "m_Target": {
+        "m_FileID": 0,
+        "m_PathID": 439
+       },
+       "m_TargetAssemblyTypeName": "UnityEngine.Animator, UnityEngine",
+       "m_MethodName": "Play",
+       "m_Mode": 5,
+       "m_Arguments": {
+        "m_ObjectArgument": {
+         "m_FileID": 0,
+         "m_PathID": 0
+        },
+        "m_ObjectArgumentAssemblyTypeName": "UnityEngine.Object, UnityEngine",
+        "m_IntArgument": 0,
+        "m_FloatArgument": 0.0,
+        "m_StringArgument": "trigger",
+        "m_BoolArgument": 0
+       },
+       "m_CallState": 2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "path_id": 940,
+  "go": "Door1",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 141
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 4,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "c3bacc33e6ff65a469b461fc85294899",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 3,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 821,
+  "go": "new_build03a",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 68
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 3,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "fbe96db9503ee684e84941957dc362c5",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 2,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 857,
+  "go": "Spritesheet_Foliage_4",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 130
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 3,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "fbe96db9503ee684e84941957dc362c5",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 2,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ },
+ {
+  "path_id": 862,
+  "go": "sprite_light1",
+  "tree": {
+   "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 137
+   },
+   "m_Enabled": 1,
+   "m_Script": {
+    "m_FileID": 3,
+    "m_PathID": 2
+   },
+   "m_Name": "",
+   "enemyAsset": [
+    {
+     "m_AssetGUID": "fbe96db9503ee684e84941957dc362c5",
+     "m_SubObjectName": "",
+     "m_SubObjectType": ""
+    }
+   ],
+   "extraEnemyAssetData": {
+    "m_AssetGUID": "",
+    "m_SubObjectName": "",
+    "m_SubObjectType": ""
+   },
+   "direction": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+   },
+   "_spawn_type": 2,
+   "cd_time": 3.0,
+   "total_count": 1,
+   "in_trigger": 0,
+   "spawn_effect": {
+    "m_FileID": 2,
+    "m_PathID": 2773010046066178991
+   },
+   "eventOnDie": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   },
+   "eventOnAiCall": {
+    "m_PersistentCalls": {
+     "m_Calls": []
+    }
+   }
+  }
+ }
+]

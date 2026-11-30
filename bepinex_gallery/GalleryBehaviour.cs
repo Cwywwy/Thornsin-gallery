@@ -1,0 +1,789 @@
+// GalleryBehaviour.cs | dsh-agent | bepinex_gallery | in-game gallery UI + spine playback
+// revision history:
+// 2026-12-01: initial version - F9 panel, Addressables load, SkeletonGraphic viewer
+// 2026-12-01: switch input to Input System keyboard, add exception logging, test-panel default on
+// 2026-12-01: diagnostic build - granular stage logging to locate IMGUI/input failures
+// 2026-12-01: rewrite UI to immediate-mode GUI (GUILayout stripped in game), keyboard navigation
+// 2026-12-01: switch viewer to SkeletonAnimation + RenderTexture (SkeletonGraphic stripped/NRE)
+using System.Collections.Generic;
+using BepInEx.Logging;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Spine;
+using Spine.Unity;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.InputSystem;
+using UnityEngine.ResourceManagement.AsyncOperations;
+
+namespace ThornSinGallery
+{
+    public class GalleryBehaviour : MonoBehaviour
+    {
+        private static readonly string[] CATS = { "CG", "Player", "Enemy" };
+        private const float ROW_H = 26f;
+        private const float PANEL_W = 320f;
+        private const bool TEST_AUTO_LOAD = true;
+
+        private ManualLogSource _log;
+        private bool _show;
+        private int _cat;
+        private readonly int[] _sel = new int[3] { -1, -1, -1 };
+        private int _groupPage;
+        private int _animPage;
+        private int _skinPage;
+
+        private GameObject _spineGo;
+        private SkeletonAnimation _sa;
+        private Camera _cam;
+        private RenderTexture _rt;
+        private int _rtW = 1024, _rtH = 1024;
+        private float _rtAsp = 1f;
+        private SkeletonData _sd;
+        private List<string> _animNames;
+        private List<string> _skinNames;
+        private string _playing;
+        private float _zoom = 1f;
+        private float _baseSize = 2f;
+
+        private AsyncOperationHandle<SkeletonDataAsset> _pending;
+        private AsyncOperationHandle<SkeletonDataAsset> _current;
+        private bool _hasPending;
+        private bool _dbgScreen;
+        private Texture2D _texWhite;
+        private float _guiW, _guiH;
+        private bool _rtProbed;
+        private bool _testMode;
+        private int _testIdx;
+        private int _testOk;
+        private int _testFail;
+        private float _testNext;
+        private bool _testDone;
+        private int _loadGidx = -1;
+        private bool _hasCurrent;
+        private bool _loading;
+
+        private readonly List<int>[] _groups = new List<int>[3];
+        private readonly Dictionary<string, int> _diag = new Dictionary<string, int>();
+        private bool _autoDone;
+        private int _stage;
+        private int _onlyIdx = -1;
+        private bool _onlyDone;
+        private int _refitAt;
+
+        private static string Ex(System.Exception e)
+        {
+            return e == null ? "" : e.GetType().Name + ": " + e.Message;
+        }
+
+        private void Diag(string key, string info)
+        {
+            int cnt;
+            _diag.TryGetValue(key, out cnt);
+            if (cnt >= 3) return;
+            _diag[key] = cnt + 1;
+            if (_log != null) _log.LogInfo("[DIAG] " + key + " #" + (cnt + 1) + (info != null ? " " + info : ""));
+        }
+
+        private void Stage(int n, string what)
+        {
+            _stage = n;
+            if (_log != null) _log.LogInfo("[STAGE] " + n + " " + what);
+        }
+
+        private void Awake()
+        {
+            _log = BepInEx.Logging.Logger.CreateLogSource("ThornSinGallery.Gallery");
+            try { _testMode = System.Environment.GetEnvironmentVariable("GALLERY_TEST_ALL") == "1"; }
+            catch { _testMode = false; }
+            try
+            {
+                string only = System.Environment.GetEnvironmentVariable("GALLERY_ONLY");
+                int oi;
+                if (!string.IsNullOrEmpty(only) && int.TryParse(only, out oi) && oi >= 0 && oi < GalleryData.Count) _onlyIdx = oi;
+            }
+            catch { _onlyIdx = -1; }
+            _show = _onlyIdx >= 0 || _testMode;
+            _texWhite = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            _texWhite.SetPixel(0, 0, Color.white);
+            _texWhite.Apply();
+            for (int i = 0; i < 3; i++) _groups[i] = new List<int>();
+            for (int i = 0; i < GalleryData.Count; i++)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    if (GalleryData.CATEGORIES[i] == CATS[k])
+                    {
+                        _groups[k].Add(i);
+                        break;
+                    }
+                }
+            }
+            _log.LogInfo("gallery ready, " + GalleryData.Count + " groups");
+        }
+
+        private void Update()
+        {
+            try
+            {
+                HandleKeys();
+                CheckLoad();
+                if (_refitAt > 0 && Time.frameCount >= _refitAt)
+                {
+                    _refitAt = 0;
+                    FitView();
+                }
+                if (_rt != null && _sa != null && !_rtProbed && Time.realtimeSinceStartup > 20f)
+                {
+                    _rtProbed = true;
+                    ProbeRT();
+                }
+                if (_testMode)
+                {
+                    if (!_hasPending && _testIdx < GalleryData.Count && Time.realtimeSinceStartup > _testNext)
+                    {
+                        _testNext = Time.realtimeSinceStartup + 2.5f;
+                        int gi = _testIdx;
+                        string catN = GalleryData.CATEGORIES[gi];
+                    int cat2 = catN == "CG" ? 0 : (catN == "Player" ? 1 : 2);
+                        _sel[cat2] = gi;
+                        _cat = cat2;
+                        _testIdx = gi + 1;
+                        LoadGroup(gi);
+                    }
+                    else if (!_hasPending && _testIdx >= GalleryData.Count && !_testDone)
+                    {
+                        _testDone = true;
+                        _log.LogInfo("[TEST] DONE ok=" + _testOk + " fail=" + _testFail + " total=" + GalleryData.Count);
+                    }
+                }
+                if (_onlyIdx >= 0 && !_onlyDone && Time.realtimeSinceStartup > 6f)
+                {
+                    _onlyDone = true;
+                    string oc = GalleryData.CATEGORIES[_onlyIdx];
+                    _cat = oc == "CG" ? 0 : (oc == "Player" ? 1 : 2);
+                    _sel[_cat] = _onlyIdx;
+                    _log.LogInfo("only load: " + GalleryData.NAMES[_onlyIdx]);
+                    LoadGroup(_onlyIdx);
+                }
+                if (TEST_AUTO_LOAD && !_testMode && _onlyIdx < 0 && !_autoDone && Time.realtimeSinceStartup > 6f && _groups[0].Count > 0)
+                {
+                    _autoDone = true;
+                    _sel[0] = _groups[0][0];
+                    _log.LogInfo("auto test load: " + GalleryData.NAMES[_sel[0]]);
+                    LoadGroup(_sel[0]);
+                }
+            }
+            catch (System.Exception e)
+            {
+                if (_log != null) _log.LogError("Update: " + e);
+            }
+        }
+
+        private void HandleKeys()
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return;
+            if (kb.f9Key.wasPressedThisFrame) _show = !_show;
+            if (!_show) return;
+            if (kb.downArrowKey.wasPressedThisFrame) MoveSel(1);
+            if (kb.upArrowKey.wasPressedThisFrame) MoveSel(-1);
+            if (kb.rightArrowKey.wasPressedThisFrame) SetCat((_cat + 1) % 3);
+            if (kb.leftArrowKey.wasPressedThisFrame) SetCat((_cat + 2) % 3);
+            if (kb.enterKey.wasPressedThisFrame && _sel[_cat] >= 0) LoadGroup(_sel[_cat]);
+            if (_animNames != null)
+            {
+                if (kb.nKey.wasPressedThisFrame) StepAnim(1);
+                if (kb.pKey.wasPressedThisFrame) StepAnim(-1);
+                if (kb.leftBracketKey.wasPressedThisFrame) StepSkin(-1);
+                if (kb.rightBracketKey.wasPressedThisFrame) StepSkin(1);
+                if (kb.xKey.wasPressedThisFrame) StopAnim();
+            }
+            if (kb.zKey.wasPressedThisFrame) FitView();
+            if (kb.pageDownKey.wasPressedThisFrame) _groupPage++;
+            if (kb.pageUpKey.wasPressedThisFrame) _groupPage--;
+        }
+
+        private void SetCat(int c)
+        {
+            _cat = c;
+            _groupPage = 0;
+        }
+
+        private void MoveSel(int d)
+        {
+            var items = _groups[_cat];
+            if (items.Count == 0) return;
+            int cur = _sel[_cat];
+            int idx = cur < 0 ? 0 : items.IndexOf(cur);
+            idx = (idx + d + items.Count) % items.Count;
+            _sel[_cat] = items[idx];
+            int rows = Mathf.Max(3, (int)((_guiH - 130f) / ROW_H));
+            _groupPage = Mathf.Max(0, idx / rows);
+        }
+
+        private void StepAnim(int d)
+        {
+            if (_animNames == null || _animNames.Count == 0) return;
+            int idx = _playing == null ? 0 : _animNames.IndexOf(_playing);
+            idx = (idx + d + _animNames.Count) % _animNames.Count;
+            PlayAnim(_animNames[idx]);
+        }
+
+        private void StepSkin(int d)
+        {
+            if (_skinNames == null || _skinNames.Count == 0 || _sa == null) return;
+            int idx = 0;
+            try
+            {
+                var sk = _sa.Skeleton;
+                if (sk != null && sk.Skin != null) idx = Mathf.Max(0, _skinNames.IndexOf(sk.Skin.Name));
+            }
+            catch (System.Exception e)
+            {
+                Diag("skin.current.ERR", Ex(e));
+            }
+            idx = (idx + d + _skinNames.Count) % _skinNames.Count;
+            SetSkin(_skinNames[idx]);
+        }
+
+        private void CheckLoad()
+        {
+            if (!_hasPending) return;
+            try
+            {
+                if (_pending.IsDone)
+                {
+                    _hasPending = false;
+                    HandleLoaded();
+                }
+            }
+            catch (System.Exception e)
+            {
+                Diag("IsDone.ERR", Ex(e));
+            }
+        }
+
+        private void OnGUI()
+        {
+            try
+            {
+                DrawGui();
+            }
+            catch (System.Exception e)
+            {
+                if (_log != null) _log.LogError("OnGUI: " + e);
+            }
+        }
+
+        private void ProbeRT()
+        {
+            try
+            {
+                if (_rt == null) { Diag("rtpix", "no-rt"); return; }
+                var tmp = new RenderTexture(64, 64, 0);
+                Graphics.Blit(_rt, tmp);
+                var prev = RenderTexture.active;
+                RenderTexture.active = tmp;
+                var tex = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+                tex.ReadPixels(new Rect(0, 0, 64, 64), 0, 0);
+                tex.Apply();
+                RenderTexture.active = prev;
+                var cols = tex.GetPixels();
+                float maxb = 0f, sum = 0f;
+                Color maxc = Color.black;
+                for (int i = 0; i < cols.Length; i++)
+                {
+                    var c = cols[i];
+                    float b = c.r + c.g + c.b;
+                    sum += b;
+                    if (b > maxb) { maxb = b; maxc = c; }
+                }
+                Diag("rtpix", "max=" + maxb.ToString("0.00") + " avg=" + (sum / cols.Length).ToString("0.00") + " col=" + maxc.r.ToString("0.00") + "," + maxc.g.ToString("0.00") + "," + maxc.b.ToString("0.00"));
+                Object.Destroy(tex);
+                Object.Destroy(tmp);
+            }
+            catch (System.Exception e) { Diag("rtpix.ERR", Ex(e)); }
+        }
+
+        private void Paint(Rect r, Color c)
+        {
+            var old = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, _texWhite);
+            GUI.color = old;
+        }
+
+        private void DrawGui()
+        {
+            var gev = UnityEngine.Event.current;
+            if (gev != null && gev.type == UnityEngine.EventType.KeyDown && gev.keyCode == UnityEngine.KeyCode.F9) _show = !_show;
+            if (!_show)
+            {
+                if (GUI.Button(new Rect(8f, 8f, 150f, 26f), "Gallery (F9)")) _show = true;
+                return;
+            }
+            if (_guiW <= 0f)
+            {
+                float f = Screen.dpi > 60f ? Screen.dpi / 96f : 1f;
+                if (f < 1f) f = 1f;
+                _guiW = Screen.width / f;
+                _guiH = Screen.height / f;
+                Diag("gui.size", _guiW.ToString("0") + "x" + _guiH.ToString("0") + " dpi=" + Screen.dpi);
+            }
+            if (!_dbgScreen)
+            {
+                _dbgScreen = true;
+                Diag("screen", _guiW + "x" + _guiH + " dpi=" + Screen.dpi);
+            }
+            if (_rt != null && _sa != null)
+            {
+                float boxW = _guiW - 2 * PANEL_W - 24f;
+                float boxH = _guiH - 60f;
+                float vw = boxW, vh = boxW / _rtAsp;
+                if (vh > boxH) { vh = boxH; vw = boxH * _rtAsp; }
+                vw = Mathf.Max(64f, vw); vh = Mathf.Max(64f, vh);
+                var img = new Rect(PANEL_W + (boxW - vw) / 2f + 12f, 30f + (boxH - vh) / 2f, vw, vh);
+                Paint(img, new Color(0.02f, 0.02f, 0.03f, 1f));
+                GUI.DrawTexture(img, _rt, ScaleMode.ScaleToFit);
+                GUI.Label(new Rect(img.x + 10f, img.y + 6f, img.width - 20f, 22f), _currentTitle + (_playing != null ? "  |  " + _playing : ""));
+            }
+
+            Paint(new Rect(0, 0, PANEL_W, _guiH), new Color(0.05f, 0.06f, 0.09f, 0.98f));
+            GUI.Label(new Rect(8, 6, PANEL_W - 40, 22), "ThornSin Gallery");
+            if (GUI.Button(new Rect(PANEL_W - 30, 6, 22, 22), "x")) { _show = false; return; }
+
+            for (int k = 0; k < 3; k++)
+            {
+                var r = new Rect(8 + k * 100, 30, 96, 24);
+                var old = GUI.color;
+                if (_cat == k) GUI.color = new Color(1f, 1f, 0.45f, 1f);
+                if (GUI.Button(r, CATS[k])) SetCat(k);
+                GUI.color = old;
+            }
+
+            DrawGroupList();
+            if (_animNames != null) DrawAnimPanel();
+            if (_loading)
+            {
+                var old2 = GUI.color;
+                GUI.color = new Color(1f, 0.8f, 0.3f, 1f);
+                GUI.Label(new Rect(_guiW / 2f - 100f, _guiH - 40f, 200f, 24f), "loading...");
+                GUI.color = old2;
+            }
+        }
+
+        private void DrawGroupList()
+        {
+            var items = _groups[_cat];
+            float contentH = _guiH - 130f;
+            int rows = Mathf.Max(3, (int)(contentH / ROW_H));
+            int pages = Mathf.Max(1, (items.Count + rows - 1) / rows);
+            _groupPage = Mathf.Clamp(_groupPage, 0, pages - 1);
+            int start = _groupPage * rows;
+            int end = Mathf.Min(start + rows, items.Count);
+            for (int i = start; i < end; i++)
+            {
+                int gi = items[i];
+                string full = GalleryData.NAMES[gi];
+                int slash = full.IndexOf('/');
+                string name = slash >= 0 ? full.Substring(slash + 1) : full;
+                var r = new Rect(8, 60 + (i - start) * ROW_H, PANEL_W - 16, ROW_H - 2);
+                var old = GUI.color;
+                if (_sel[_cat] == gi) GUI.color = new Color(1f, 1f, 0.45f, 1f);
+                if (GUI.Button(r, name))
+                {
+                    _sel[_cat] = gi;
+                    LoadGroup(gi);
+                }
+                GUI.color = old;
+            }
+            float py = _guiH - 34f;
+            if (GUI.Button(new Rect(8, py, 90, 24), "Prev")) { _groupPage--; }
+            GUI.Label(new Rect(104, py + 2, 110, 24), (_groupPage + 1) + "/" + pages);
+            if (GUI.Button(new Rect(PANEL_W - 98, py, 90, 24), "Next")) { _groupPage++; }
+            _groupPage = Mathf.Clamp(_groupPage, 0, pages - 1);
+        }
+
+        private void DrawAnimPanel()
+        {
+            float x = _guiW - PANEL_W;
+            Paint(new Rect(x, 0, PANEL_W, _guiH), new Color(0.05f, 0.06f, 0.09f, 0.98f));
+            GUI.Label(new Rect(x + 8, 6, PANEL_W - 16, 22), "zoom " + _zoom.ToString("0.00"));
+            float animTop = 32f;
+            float animH = _guiH * 0.48f - 40f;
+            int animRows = Mathf.Max(3, (int)(animH / ROW_H));
+            int animPages = Mathf.Max(1, (_animNames.Count + animRows - 1) / animRows);
+            _animPage = Mathf.Clamp(_animPage, 0, animPages - 1);
+            int aStart = _animPage * animRows;
+            int aEnd = Mathf.Min(aStart + animRows, _animNames.Count);
+            for (int i = aStart; i < aEnd; i++)
+            {
+                string a = _animNames[i];
+                var r = new Rect(x + 8, animTop + (i - aStart) * ROW_H, PANEL_W - 16, ROW_H - 2);
+                var old = GUI.color;
+                if (_playing == a) GUI.color = new Color(1f, 1f, 0.45f, 1f);
+                if (GUI.Button(r, a)) PlayAnim(a);
+                GUI.color = old;
+            }
+            float apy = animTop + animRows * ROW_H + 2f;
+            if (GUI.Button(new Rect(x + 8, apy, 90, 24), "<")) { _animPage--; }
+            GUI.Label(new Rect(x + 104, apy + 2, 110, 24), (_animPage + 1) + "/" + animPages);
+            if (GUI.Button(new Rect(x + PANEL_W - 98, apy, 90, 24), ">")) { _animPage++; }
+
+            float skinTop = apy + 34f;
+            GUI.Label(new Rect(x + 8, skinTop, PANEL_W - 16, 22), "skins");
+            skinTop += 24f;
+            float skinH = _guiH - skinTop - 96f;
+            int skinRows = Mathf.Max(2, (int)(skinH / ROW_H));
+            int skinPages = Mathf.Max(1, (_skinNames.Count + skinRows - 1) / skinRows);
+            _skinPage = Mathf.Clamp(_skinPage, 0, skinPages - 1);
+            int sStart = _skinPage * skinRows;
+            int sEnd = Mathf.Min(sStart + skinRows, _skinNames.Count);
+            for (int i = sStart; i < sEnd; i++)
+            {
+                string s = _skinNames[i];
+                var r = new Rect(x + 8, skinTop + (i - sStart) * ROW_H, PANEL_W - 16, ROW_H - 2);
+                var old = GUI.color;
+                if (_currentSkin != null && _currentSkin == s) GUI.color = new Color(1f, 1f, 0.45f, 1f);
+                if (GUI.Button(r, s)) SetSkin(s);
+                GUI.color = old;
+            }
+            float spy = skinTop + skinRows * ROW_H + 2f;
+            if (GUI.Button(new Rect(x + 8, spy, 90, 24), "<")) { _skinPage--; }
+            GUI.Label(new Rect(x + 104, spy + 2, 110, 24), (_skinPage + 1) + "/" + skinPages);
+            if (GUI.Button(new Rect(x + PANEL_W - 98, spy, 90, 24), ">")) { _skinPage++; }
+            if (GUI.Button(new Rect(x + 8, _guiH - 34f, 150, 24), "stop")) StopAnim();
+            if (GUI.Button(new Rect(x + PANEL_W - 158, _guiH - 34f, 150, 24), "fit")) FitView();
+        }
+
+        private string _currentSkin;
+        private string _currentTitle = "";
+
+        private void LoadGroup(int gi)
+        {
+            if (_hasPending) return;
+            ReleaseCurrent();
+            _loading = true;
+            try
+            {
+                _loadGidx = gi;
+                _pending = Addressables.LoadAssetAsync<SkeletonDataAsset>(GalleryData.KEYS[gi]);
+                _hasPending = true;
+                Diag("load.started", GalleryData.KEYS[gi]);
+            }
+            catch (System.Exception e)
+            {
+                _loading = false;
+                _log.LogError("LoadAssetAsync threw: " + e);
+            }
+        }
+
+        private void HandleLoaded()
+        {
+            AsyncOperationHandle<SkeletonDataAsset> h = _pending;
+            _pending = default;
+            _loading = false;
+            SkeletonDataAsset sda = null;
+            SkeletonData sd = null;
+            try
+            {
+                Stage(1, "status");
+                if (h.Status != AsyncOperationStatus.Succeeded)
+                {
+                    var ex0 = h.OperationException;
+                    _log.LogError("load failed: status=" + h.Status + " type=" + (ex0 == null ? "null" : ex0.GetType().FullName) + " msg=" + (ex0 == null ? "" : ex0.Message));
+                    MarkTestFail("status=" + h.Status);
+                    return;
+                }
+                Stage(2, "result");
+                sda = h.Result;
+                if (sda == null) { _log.LogError("load result null"); MarkTestFail("result-null"); return; }
+                Stage(3, "release-old");
+                ReleaseCurrent();
+                _current = h;
+                _hasCurrent = true;
+                Stage(4, "GetSkeletonData");
+                sd = sda.GetSkeletonData(false);
+                if (sd == null) { _log.LogError("GetSkeletonData returned null"); MarkTestFail("data-null"); return; }
+                _sd = sd;
+                Stage(5, "anims");
+                _animNames = new List<string>();
+                var anims = sd.Animations;
+                if (anims != null)
+                {
+                    for (int i = 0; i < anims.Count; i++)
+                    {
+                        var an = anims.Items[i];
+                        if (an != null && an.Name != null) _animNames.Add(an.Name);
+                    }
+                }
+                Stage(6, "skins");
+                _skinNames = new List<string>();
+                var skins = sd.Skins;
+                if (skins != null)
+                {
+                    for (int i = 0; i < skins.Count; i++)
+                    {
+                        var sk = skins.Items[i];
+                        if (sk != null && sk.Name != null) _skinNames.Add(sk.Name);
+                    }
+                }
+                if (_skinNames.Count == 0 && sd.DefaultSkin != null && sd.DefaultSkin.Name != null)
+                {
+                    _skinNames.Add(sd.DefaultSkin.Name);
+                }
+                Stage(7, "spine-create");
+                CreateViewer(sda, sd);
+                Stage(8, "anim-start");
+                _playing = null;
+                _currentTitle = GalleryData.NAMES[_sel[_cat]];
+                _animPage = 0;
+                _skinPage = 0;
+                if (_animNames.Count > 0)
+                {
+                    string pickAnim = _skinNames.Contains("_fullskin/_origin") ? PickDefaultAnim() : _animNames[0];
+                    PlayAnim(pickAnim);
+                    _refitAt = Time.frameCount + 3;
+                }
+                if (_skinNames.Contains("_fullskin/_origin")) SetSkin("_fullskin/_origin");
+                _log.LogInfo("loaded ok, anims=" + _animNames.Count + " skins=" + _skinNames.Count);
+                if (_testMode)
+                {
+                    _testOk++;
+                    string tn = (_loadGidx >= 0 && _loadGidx < GalleryData.Count) ? GalleryData.NAMES[_loadGidx] : "?";
+                    _log.LogInfo("[TEST] ok i=" + _loadGidx + " name=" + tn + " anims=" + _animNames.Count + " skins=" + _skinNames.Count);
+                }
+            }
+            catch (System.Exception e)
+            {
+                _log.LogError("HandleLoaded stage=" + _stage + ": " + e);
+                MarkTestFail("stage=" + _stage);
+            }
+        }
+
+        private void MarkTestFail(string why)
+        {
+            if (!_testMode) return;
+            _testFail++;
+            string tn = (_loadGidx >= 0 && _loadGidx < GalleryData.Count) ? GalleryData.NAMES[_loadGidx] : "?";
+            _log.LogError("[TEST] FAIL i=" + _loadGidx + " name=" + tn + " why=" + why);
+        }
+
+        private void CreateViewer(SkeletonDataAsset sda, SkeletonData sd)
+        {
+            Stage(71, "go");
+            _spineGo = new GameObject("__gallery_spine");
+            Object.DontDestroyOnLoad(_spineGo);
+            _spineGo.transform.position = new Vector3(0f, 3000f, 0f);
+            Stage(72, "add-component");
+            _sa = _spineGo.AddComponent<SkeletonAnimation>();
+            Stage(73, "set-asset");
+            _sa.skeletonDataAsset = sda;
+            Stage(74, "initialize");
+            _sa.Initialize(false);
+            Stage(75, "materials");
+            FixMaterials(sda);
+            try
+                {
+                    var mr = _spineGo.GetComponent<MeshRenderer>();
+                    var mf = _spineGo.GetComponent<MeshFilter>();
+                    string mtex = "-";
+                    if (mr != null && mr.sharedMaterial != null && mr.sharedMaterial.mainTexture != null) mtex = mr.sharedMaterial.mainTexture.name;
+                    Diag("rend", "mat=" + mtex + " mesh=" + (mf != null && mf.mesh != null ? mf.mesh.vertexCount.ToString() : "0") + " bnd=" + (mr != null ? mr.bounds.size.ToString() : "-") + " camY=" + (_cam != null ? _cam.transform.position.y.ToString("0.0") : "-") + " size=" + _baseSize.ToString("0.0"));
+                }
+                catch (System.Exception e) { Diag("rend.ERR", Ex(e)); }
+                Stage(76, "camera");
+            CreateRenderCamera(sd);
+            Stage(77, "fit");
+            FitView();
+        }
+
+        private void FixMaterials(SkeletonDataAsset sda)
+        {
+            try
+            {
+                var mr = _spineGo.GetComponent<MeshRenderer>();
+                if (mr == null)
+                {
+                    Diag("materials.norenderer", "");
+                    return;
+                }
+                var atlasAssets = sda.atlasAssets;
+                if (atlasAssets == null || atlasAssets.Length == 0) return;
+                List<Material> mats = new List<Material>();
+                for (int i = 0; i < atlasAssets.Length; i++)
+                {
+                    var aa = atlasAssets[i];
+                    if (aa == null) continue;
+                    var sa = aa as Spine.Unity.SpineAtlasAsset;
+                    if (sa != null && sa.materials != null)
+                    {
+                        for (int k = 0; k < sa.materials.Length; k++)
+                        {
+                            var m = sa.materials[k];
+                            if (m != null) mats.Add(m);
+                        }
+                        continue;
+                    }
+                    var pm = aa.PrimaryMaterial;
+                    if (pm != null) mats.Add(pm);
+                }
+                if (mats.Count > 0)
+                {
+                    mr.sharedMaterials = new Il2CppReferenceArray<Material>(mats.ToArray());
+                    Diag("materials.set", mats.Count.ToString());
+                }
+            }
+            catch (System.Exception e)
+            {
+                Diag("materials.ERR", Ex(e));
+            }
+        }
+
+        private void CreateRenderCamera(SkeletonData sd)
+        {
+            var camGo = new GameObject("__gallery_cam");
+            Object.DontDestroyOnLoad(camGo);
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.04f, 0.05f, 0.07f, 1f);
+            cam.cullingMask = 1;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 100f;
+            _rtW = 1024; _rtH = 1024; _rtAsp = 1f;
+            var rt = new RenderTexture(_rtW, _rtH, 24);
+            cam.targetTexture = rt;
+            _cam = cam;
+            _rt = rt;
+            _baseSize = Mathf.Max(1f, Mathf.Max(sd.Width, sd.Height) * 0.6f);
+            PlaceCamera(sd);
+        }
+
+        private void PlaceCamera(SkeletonData sd)
+        {
+            if (_cam == null || _sa == null) return;
+            var pos = new Vector3(0f, 3000f, -10f);
+            float size = _baseSize;
+            try
+            {
+                var mr = _spineGo != null ? _spineGo.GetComponent<MeshRenderer>() : null;
+                if (mr != null)
+                {
+                    var b = mr.bounds;
+                    if (b.size.x > 0.001f && b.size.y > 0.001f)
+                    {
+                        pos = new Vector3(b.center.x, b.center.y, b.center.z - 10f);
+                        float asp = Mathf.Clamp(b.size.x / b.size.y, 0.33f, 2.4f);
+                        if (_rt == null || Mathf.Abs(asp - _rtAsp) > 0.01f)
+                        {
+                            _rtAsp = asp;
+                            _rtH = 1024;
+                            _rtW = Mathf.Clamp(Mathf.RoundToInt(1024f * asp), 512, 2048);
+                            if (_rt != null) { try { _rt.Release(); } catch { } }
+                            _rt = new RenderTexture(_rtW, _rtH, 24);
+                            _cam.targetTexture = _rt;
+                        }
+                        size = Mathf.Max(0.05f, Mathf.Max(b.size.y * 0.55f, b.size.x * 0.55f / _rtAsp));
+                    }
+                }
+            }
+            catch (System.Exception e) { Diag("cam.bounds.ERR", Ex(e)); }
+            _baseSize = size;
+            _cam.transform.position = pos;
+            _cam.orthographicSize = size;
+        }
+
+        private void ReleaseCurrent()
+        {
+            if (_sa != null)
+            {
+                try { _sa.AnimationState.ClearTracks(); } catch { }
+            }
+            if (_spineGo != null) { Object.Destroy(_spineGo); _spineGo = null; }
+            _sa = null;
+            if (_cam != null) { _cam.targetTexture = null; Object.Destroy(_cam.gameObject); _cam = null; }
+            if (_rt != null) { Object.Destroy(_rt); _rt = null; }
+            if (_hasCurrent)
+            {
+                Addressables.Release(_current);
+                _current = default;
+                _hasCurrent = false;
+            }
+            _sd = null;
+            _animNames = null;
+            _skinNames = null;
+            _playing = null;
+            _currentSkin = null;
+        }
+
+        private void PlayAnim(string a)
+        {
+            if (_sa == null) return;
+            try
+            {
+                _sa.AnimationState.SetAnimation(0, a, true);
+                _playing = a;
+            }
+            catch (System.Exception e)
+            {
+                Diag("PlayAnim.ERR", Ex(e));
+            }
+        }
+
+        private string PickDefaultAnim()
+        {
+            string[] prefs = { "idle", "mix_normal", "normal_idle", "idle_birth", "run" };
+            for (int pIdx = 0; pIdx < prefs.Length; pIdx++)
+            {
+                for (int i = 0; i < _animNames.Count; i++)
+                {
+                    if (string.Equals(_animNames[i], prefs[pIdx], System.StringComparison.OrdinalIgnoreCase)) return _animNames[i];
+                }
+            }
+            for (int i = 0; i < _animNames.Count; i++)
+            {
+                string n = _animNames[i];
+                if (n.Length > 1 && !char.IsDigit(n[0]) && !n.StartsWith("test")) return n;
+            }
+            return _animNames[0];
+        }
+
+        private void StopAnim()
+        {
+            if (_sa == null) return;
+            try
+            {
+                _sa.AnimationState.ClearTracks();
+            }
+            catch (System.Exception e)
+            {
+                Diag("StopAnim.ERR", Ex(e));
+            }
+            _playing = null;
+        }
+
+        private void SetSkin(string s)
+        {
+            if (_sa == null) return;
+            try
+            {
+                _sa.Skeleton.SetSkin(s);
+                _sa.Skeleton.SetSlotsToSetupPose();
+                _currentSkin = s;
+                _log.LogInfo("skin -> " + s);
+                _refitAt = Time.frameCount + 2;
+            }
+            catch (System.Exception e)
+            {
+                Diag("SetSkin.ERR", Ex(e));
+            }
+        }
+
+        private void FitView()
+        {
+            _zoom = 1f;
+            if (_cam != null && _sd != null) PlaceCamera(_sd);
+        }
+    }
+}

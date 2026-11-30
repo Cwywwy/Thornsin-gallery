@@ -1,0 +1,330 @@
+{
+ "16": {
+  "class": "Vignette",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "17": {
+  "class": "SkeletonRendererCustomMaterials",
+  "ns": "Spine.Unity"
+ },
+ "18": {
+  "class": "GoblinRideCtrl",
+  "ns": ""
+ },
+ "19": {
+  "class": "PlayerAvatarCtrl",
+  "ns": ""
+ },
+ "20": {
+  "class": "SkeletonMecanimRootMotion",
+  "ns": "Spine.Unity"
+ },
+ "21": {
+  "class": "MoveToAttack",
+  "ns": ""
+ },
+ "22": {
+  "class": "InputCtrlGirl",
+  "ns": ""
+ },
+ "23": {
+  "class": "ShadowLightCtrl",
+  "ns": ""
+ },
+ "24": {
+  "class": "CharacterCtrl",
+  "ns": ""
+ },
+ "25": {
+  "class": "BoundingBoxFollower",
+  "ns": "Spine.Unity"
+ },
+ "26": {
+  "class": "InputCtrl",
+  "ns": ""
+ },
+ "27": {
+  "class": "AttackHit",
+  "ns": ""
+ },
+ "28": {
+  "class": "PerfectEvadeBox",
+  "ns": ""
+ },
+ "29": {
+  "class": "PlayerCtrl",
+  "ns": ""
+ },
+ "30": {
+  "class": "UIPolygon",
+  "ns": "UnityEngine.UI.Extensions"
+ },
+ "31": {
+  "class": "ActivationTrack",
+  "ns": "UnityEngine.Timeline"
+ },
+ "32": {
+  "class": "particleAttractorSpherical",
+  "ns": ""
+ },
+ "33": {
+  "class": "AnimationTrack",
+  "ns": "UnityEngine.Timeline"
+ },
+ "34": {
+  "class": "FMODEventPlayable",
+  "ns": "FMODUnity"
+ },
+ "35": {
+  "class": "FMODEventTrack",
+  "ns": "FMODUnity"
+ },
+ "36": {
+  "class": "WeaponRackCtrl",
+  "ns": ""
+ },
+ "37": {
+  "class": "ForceCameraRatio",
+  "ns": "AutoLetterbox"
+ },
+ "38": {
+  "class": "PlayerRespawnCtrl",
+  "ns": ""
+ },
+ "39": {
+  "class": "ActivationPlayableAsset",
+  "ns": "UnityEngine.Timeline"
+ },
+ "40": {
+  "class": "SkeletonAnimation",
+  "ns": "Spine.Unity"
+ },
+ "41": {
+  "class": "StorytellingSplashEffect",
+  "ns": ""
+ },
+ "42": {
+  "class": "ScrollRect",
+  "ns": "UnityEngine.UI"
+ },
+ "43": {
+  "class": "CinemachineComposer",
+  "ns": "Cinemachine"
+ },
+ "44": {
+  "class": "EnemyCtrl",
+  "ns": ""
+ },
+ "45": {
+  "class": "BehaviorTree",
+  "ns": "BehaviorDesigner.Runtime"
+ },
+ "46": {
+  "class": "SkeletonRootMotion",
+  "ns": "Spine.Unity"
+ },
+ "47": {
+  "class": "particleAttractorLinear",
+  "ns": ""
+ },
+ "48": {
+  "class": "Button",
+  "ns": "UnityEngine.UI"
+ },
+ "49": {
+  "class": "CinemachineBlendListCamera",
+  "ns": "Cinemachine"
+ },
+ "50": {
+  "class": "CinemachineBlenderSettings",
+  "ns": "Cinemachine"
+ },
+ "51": {
+  "class": "ColorAdjustments",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "52": {
+  "class": "SkeletonPartsRenderer",
+  "ns": "Spine.Unity"
+ },
+ "53": {
+  "class": "EventTrigger",
+  "ns": "UnityEngine.EventSystems"
+ },
+ "54": {
+  "class": "WhiteBalance",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "55": {
+  "class": "EnterToTransparent",
+  "ns": ""
+ },
+ "56": {
+  "class": "VerticalLayoutGroup",
+  "ns": "UnityEngine.UI"
+ },
+ "57": {
+  "class": "UISyncEffect",
+  "ns": "Coffee.UIEffects"
+ },
+ "58": {
+  "class": "CinemachineImpulseListener",
+  "ns": "Cinemachine"
+ },
+ "59": {
+  "class": "AudioController",
+  "ns": ""
+ },
+ "60": {
+  "class": "SignalReceiver",
+  "ns": "UnityEngine.Timeline"
+ },
+ "61": {
+  "class": "HorizontalLayoutGroup",
+  "ns": "UnityEngine.UI"
+ },
+ "62": {
+  "class": "TMP_FontAsset",
+  "ns": "TMPro"
+ },
+ "63": {
+  "class": "CinemachineShot",
+  "ns": ""
+ },
+ "64": {
+  "class": "CinemachineConfiner",
+  "ns": "Cinemachine"
+ },
+ "65": {
+  "class": "SkeletonGraphic",
+  "ns": "Spine.Unity"
+ },
+ "66": {
+  "class": "CinemachineVirtualCamera",
+  "ns": "Cinemachine"
+ },
+ "67": {
+  "class": "TimelineAsset",
+  "ns": "UnityEngine.Timeline"
+ },
+ "68": {
+  "class": "HitComboCnt",
+  "ns": ""
+ },
+ "69": {
+  "class": "HudUI",
+  "ns": ""
+ },
+ "70": {
+  "class": "BlackScreenTransform",
+  "ns": ""
+ },
+ "71": {
+  "class": "TextMeshProUGUI",
+  "ns": "TMPro"
+ },
+ "72": {
+  "class": "UseItemUI",
+  "ns": ""
+ },
+ "73": {
+  "class": "GraphicRaycaster",
+  "ns": "UnityEngine.UI"
+ },
+ "74": {
+  "class": "ParallaxLayer",
+  "ns": ""
+ },
+ "75": {
+  "class": "HitBackUI",
+  "ns": ""
+ },
+ "76": {
+  "class": "SavingIcon",
+  "ns": ""
+ },
+ "77": {
+  "class": "DifficultyUICtrl",
+  "ns": ""
+ },
+ "78": {
+  "class": "MarkerTrack",
+  "ns": "UnityEngine.Timeline"
+ },
+ "79": {
+  "class": "Outline",
+  "ns": "UnityEngine.UI"
+ },
+ "80": {
+  "class": "CinemachineBrain",
+  "ns": "Cinemachine"
+ },
+ "81": {
+  "class": "UI_TweenScale",
+  "ns": "UnityEngine.UI.Extensions"
+ },
+ "82": {
+  "class": "SignalEmitter",
+  "ns": "UnityEngine.Timeline"
+ },
+ "83": {
+  "class": "ButtonTipsUI",
+  "ns": ""
+ },
+ "84": {
+  "class": "PlayableTrack",
+  "ns": "UnityEngine.Timeline"
+ },
+ "2": {
+  "class": "CGCtrl",
+  "ns": ""
+ },
+ "6": {
+  "class": "CinemachineTransposer",
+  "ns": "Cinemachine"
+ },
+ "7": {
+  "class": "PaniniProjection",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "8": {
+  "class": "StateToAnimator",
+  "ns": ""
+ },
+ "9": {
+  "class": "CGCtrlSimple",
+  "ns": ""
+ },
+ "10": {
+  "class": "MotionBlur",
+  "ns": "UnityEngine.Rendering.Universal"
+ },
+ "11": {
+  "class": "ObjectRecord",
+  "ns": ""
+ },
+ "12": {
+  "class": "ShowMapName",
+  "ns": ""
+ },
+ "13": {
+  "class": "UseItemEffect",
+  "ns": ""
+ },
+ "14": {
+  "class": "BookReadPoint",
+  "ns": ""
+ },
+ "15": {
+  "class": "SpineAnimationPlayCtrl",
+  "ns": ""
+ },
+ "4": {
+  "class": "HitBox",
+  "ns": ""
+ },
+ "5": {
+  "class": "DestructibleObj",
+  "ns": ""
+ }
+}
