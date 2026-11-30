@@ -1,0 +1,68 @@
+# 使用手册：安装、操作与回滚
+
+面向本机（`D:\111\game\ThornSin\`，游戏版本 v0.7.5 / Unity 2020.3.27f1c1 / IL2CPP）。全部改动可逆，原始游戏文件未修改。
+
+## 1. 已安装内容
+
+| 文件 / 目录 | 作用 | 来源 |
+| --- | --- | --- |
+| `winhttp.dll` | Doorstop 注入器 | ThornSin-Trainer-Toolbox v1.0（BepInEx 6.0.0-be.697 套件） |
+| `doorstop_config.ini` | 注入配置（.NET 6 运行时、BepInEx core） | 同上 |
+| `dotnet\` | 内置 .NET 6.0.7 运行时 | 同上 |
+| `BepInEx\` | BepInEx 6 IL2CPP 核心 + 预生成 interop 程序集 | 同上 |
+| `BepInEx\plugins\ThornSinTrainer\` | 原工具箱 F5 面板（保留） | 同上 |
+| `BepInEx\plugins\ThornSinGallery\` | 本项目的游戏内画廊（F9） | 本项目构建 |
+| `changelog.txt`、`.doorstop_version` | 套件元数据 | 工具箱 |
+
+游戏原生文件（`ThornSin.exe`、`ThornSin_Data\`、`GameAssembly.dll` 等）未改动。
+
+## 2. 游戏内画廊操作
+
+- 启动游戏 → 左上角 `Gallery (F9)` 按钮；按 `F9` 或点按钮打开面板。
+- 面板三栏：左＝分类页签与组列表；中＝渲染窗口（标题显示 `组名 | 当前动画`）；右＝动画列表与皮肤列表（支持翻页 `<` `>`）。
+- 选组：点击组名，或 `↑/↓` 选中后 `Enter`。
+- 切换动画：点击动画名，或 `N`（下一个）/ `P`（上一个）。
+- 切换皮肤：点击皮肤名，或 `[` / `]`。玩家模型推荐 `_fullskin/_origin`（完整装扮）或 `_fullskin/_nude`。
+- `X` 停止动画；`Z` 重新取景；`←/→` 切分类；`PgUp/PgDn` 翻组页。
+- 关闭：再按 `F9`，或点面板标题右侧 `x`。
+
+## 3. 独立网页画廊
+
+```powershell
+cd D:\111\game\ThornSin\ThornSinGallery
+node .\web_gallery\server.js
+```
+
+浏览器访问 <http://127.0.0.1:8080>。退出：`Ctrl+C`。
+
+## 4. 卸载与回滚
+
+### 只卸载画廊插件
+
+```powershell
+Remove-Item D:\111\game\ThornSin\BepInEx\plugins\ThornSinGallery -Recurse -Force
+```
+
+游戏照常运行（已实测），存档不变。
+
+### 完全回滚到原版游戏
+
+1. 删除以下新增物：`BepInEx\`、`dotnet\`、`winhttp.dll`、`doorstop_config.ini`、`changelog.txt`、`.doorstop_version`；
+2. 游戏目录中已无被覆盖的原文件（安装前这些文件均不存在），故无需恢复备份；
+3. 存档目录 `%USERPROFILE%\AppData\LocalLow\ScarletPaper\ThornSin` 未被本工具写入，可自行核对哈希。
+
+## 5. 游戏更新后如何重建
+
+1. 用新游戏版本启动一次（生成 `BepInEx\interop` 与日志）；
+2. 重跑解包：`extract_tool\extract_bundle.py`（UnityPy）；
+3. 重跑键表：`bepinex_gallery\tools\parse_catalog_full.py` → `remap_keys.py` → 生成新 `GalleryData.cs`；
+4. 重建 DLL 并复制到插件目录（见 README）。
+
+## 6. 故障排查
+
+| 现象 | 处理 |
+| --- | --- |
+| 启动无插件、左上无按钮 | 查 `BepInEx\LogOutput.log` 是否有 `ThornSin Gallery 0.1.0` 加载行 |
+| 加载组后黑屏 | 该组首动画可能是测试动画，点选 `idle` / 其他动画；或按 `Z` 重取景 |
+| 点击不灵 | 用键盘操作（方向键 + Enter；N/P 切动画） |
+| 杀软拦截 `winhttp.dll` | 将 `D:\111\game\ThornSin` 加入白名单（用户已接受） |

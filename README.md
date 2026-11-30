@@ -1,0 +1,82 @@
+# ThornSin 画廊工具（ThornSinGallery）
+
+为 Unity IL2CPP 游戏 **ThornSin（棘罪修女）v0.7.5** 制作的双端画廊：
+
+1. **游戏内插件**：随时按 `F9` 呼出，浏览全部 76 组 Spine 角色（CG 演出 17 组 / 玩家 5 组 / 敌人 54 组），可切换动画与皮肤；
+2. **独立网页画廊**：解包后生成的本地静态站点，分类浏览 130 项素材（含静态 CG 帧、Spine 动画播放）。
+
+> 仅个人使用，仓库不包含任何游戏提取资源；游戏本体文件不改、不删。
+
+## 目录结构
+
+| 目录 | 说明 |
+| --- | --- |
+| `bepinex_gallery/` | 游戏内插件源码（C# net6.0，BepInEx 6 IL2CPP）与数据清单 `GalleryData.cs` |
+| `web_gallery/` | 网页画廊（Node 静态服务器 + spine-player 4.2.120 渲染） |
+| `extract_tool/` | UnityPy 解包脚本（bundle → PNG / Spine JSON / typetree） |
+| `gallery_core/` | 索引构建与校验脚本（生成 `web_gallery/data/index.json`） |
+| `tools/` | 本地 .NET SDK、第三方下载物、测试辅助脚本（不入库） |
+| `docs/` | 使用手册、逆向参考资料 |
+| `tests/reports/` | 测试报告与验收截图 |
+
+## 游戏内插件
+
+### 安装
+
+前置：游戏目录 `D:\111\game\ThornSin\` 已装入 BepInEx 6 IL2CPP（本项目 Phase 0 完成，见 `docs/gallery-manual.md`）。
+
+```powershell
+Copy-Item .\bepinex_gallery\bin\ThornSinGallery.dll,D:\111\game\ThornSin\BepInEx\plugins\ThornSinGallery\ -Force
+```
+
+启动游戏，左上角出现 `Gallery (F9)` 按钮即安装成功。
+
+### 操作
+
+| 按键 / 操作 | 功能 |
+| --- | --- |
+| `F9` / 左上 `Gallery (F9)` 按钮 | 打开 / 关闭画廊 |
+| 点击左侧分类页签 `CG` / `Player` / `Enemy` | 切换分类 |
+| 点击组名 或 `↑` `↓` 选中后 `Enter` | 加载该组骨骼 |
+| 点击动画名 或 `N` / `P` | 下一个 / 上一个动画 |
+| 点击皮肤名 或 `[` `]` | 上一个 / 下一个皮肤（组合皮肤请用鼠标点选） |
+| `X` | 停止动画 |
+| `Z` | 重新适配窗口取景 |
+| `←` `→` | 切换分类；`PgUp` `PgDn` 翻组页 |
+
+### 卸载
+
+删除 `D:\111\game\ThornSin\BepInEx\plugins\ThornSinGallery\` 即可，游戏与存档不受影响。
+
+### 从源码构建
+
+```powershell
+.\tools\dotnet-sdk\dotnet.exe build .\bepinex_gallery\GalleryPlugin.csproj -c Release
+```
+
+依赖：`bepinex_gallery/GalleryPlugin.csproj` 直接引用 `..\..\BepInEx\core\*.dll` 与 `..\..\BepInEx\interop\*.dll`（BepInEx 带预生成 interop，无需 nuget）。
+
+## 网页画廊
+
+```powershell
+node .\web_gallery\server.js
+```
+
+打开 <http://127.0.0.1:8080>（`NO_OPEN=1` 可禁止自动开浏览器，`GALLERY_PORT` 改端口）。
+
+数据由 `gallery_core/build_index.py` 生成（需 UnityPy 与 Pillow，使用 DSH 捆绑 Python 3.12）：
+
+```powershell
+& $py .\gallery_core\build_index.py
+```
+
+## 已知限制
+
+- 游戏使用新 Input System，IMGUI 鼠标点击在部分界面偶发不灵 → 以键盘操作为主；
+- Spine 版本 4.2.20，播放器锁定 spine-player 4.2.120；升级游戏版本后需重跑 `extract_tool` 与 `remap_keys.py` 更新键表；
+- 游戏更新可能改变 Addressables 键，届时插件需要重建 `GalleryData.cs`（流程见 `docs/gallery-manual.md`）。
+
+## 许可与致谢
+
+- BepInEx 6（LGPL-2.1）、spine-player（Spine 运行时许可）、UnityPy（MIT）、ThornSin-Trainer-Toolbox（MIT，提供 BepInEx 底座与逆向参考）。
+- 游戏素材版权归 ScarletPaper 所有，本工具仅供个人使用。
