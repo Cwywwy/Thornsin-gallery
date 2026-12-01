@@ -72,6 +72,7 @@ namespace ThornSinGallery
         private static extern bool GetClientRect(System.IntPtr hWnd, out WinRect rect);
         private bool _rtProbed;
         private bool _rtAspFixed;
+        private int _baseGrowUntil;
         private float _camDbgNext;
         private bool _testMode;
         private int _testIdx;
@@ -579,11 +580,11 @@ namespace ThornSinGallery
             {
                 float x0 = _leftW, x1 = _vw - _rightW;
                 float boxW = Mathf.Max(120f, x1 - x0 - 20f);
-                float boxH = Mathf.Max(120f, _vh - 96f);
+                float boxH = Mathf.Max(120f, _vh - 28f);
                 float vw = boxW, vh = boxW / _rtAsp;
                 if (vh > boxH) { vh = boxH; vw = boxH * _rtAsp; }
                 vw = Mathf.Max(64f, vw); vh = Mathf.Max(64f, vh);
-                var img = new Rect(x0 + 10f + (boxW - vw) / 2f, 48f + (boxH - vh) / 2f, vw, vh);
+                var img = new Rect(x0 + 10f + (boxW - vw) / 2f, 14f + (boxH - vh) / 2f, vw, vh);
                 Paint(img, new Color(0.02f, 0.02f, 0.03f, 1f));
                 GUI.DrawTexture(img, _rt, ScaleMode.ScaleToFit);
                 GUI.Label(new Rect(img.x + 10f, img.y + 6f, img.width - 20f, 22f), _currentTitle + (_playing != null ? "  |  " + _playing : ""));
@@ -868,6 +869,7 @@ namespace ThornSinGallery
                 }
                 bool hasFullSkin = _skinNames.Contains("_fullskin/_origin") || _skinNames.Contains("_fullskin/_nude");
                 if (hasFullSkin) ApplySkinSel();
+                _baseGrowUntil = Time.frameCount + 120;
                 _log.LogInfo("loaded ok, anims=" + _animNames.Count + " skins=" + _skinNames.Count);
                 try
                 {
@@ -1017,9 +1019,14 @@ namespace ThornSinGallery
                             _rt = new RenderTexture(_rtW, _rtH, 24);
                             _cam.targetTexture = _rt;
                         }
-                        if (_baseSize <= 0.001f)
+                        float fit = Mathf.Max(0.05f, Mathf.Max(b.size.y * 0.65f, b.size.x * 0.65f / asp));
+                        if (Time.frameCount < _baseGrowUntil)
                         {
-                            _baseSize = Mathf.Max(0.05f, Mathf.Max(b.size.y * 0.8f, b.size.x * 0.8f / asp));
+                            if (fit > _baseSize) _baseSize = fit;
+                        }
+                        else if (_baseSize <= 0.001f)
+                        {
+                            _baseSize = fit;
                         }
                         if (!_demoMode)
                         {
@@ -1305,7 +1312,7 @@ namespace ThornSinGallery
 
         private void FitView()
         {
-            _zoom = 1f;
+            _zoom = 1.3f;
             if (_cam != null && _sd != null) PlaceCamera(_sd);
         }
     }

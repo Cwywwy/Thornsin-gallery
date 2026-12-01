@@ -3,34 +3,37 @@ Add-Type -AssemblyName System.Windows.Forms
 $sig = @"
 using System;
 using System.Runtime.InteropServices;
-public struct RECT { public int Left, Top, Right, Bottom; }
-public class W32 {
-    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
-    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
-    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
-    [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder text, int max);
+public struct RECTS { public int Left, Top, Right, Bottom; }
+public class WS {
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECTS r);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] public static extern void keybd_event(byte b, byte s, uint f, UIntPtr e);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    public static bool Force(IntPtr h) {
+        ShowWindow(h, 9);
+        keybd_event(0x12, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60);
+        SetForegroundWindow(h); System.Threading.Thread.Sleep(120);
+        keybd_event(0x12, 0, 2, UIntPtr.Zero); System.Threading.Thread.Sleep(200);
+        SetWindowPos(h, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0040);
+        return GetForegroundWindow() == h;
+    }
 }
 "@
 Add-Type -TypeDefinition $sig
 $proc = Get-Process ThornSin -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $proc) { Write-Host "game not running"; exit 1 }
 $h = $proc.MainWindowHandle
-if ($h -eq [IntPtr]::Zero) { Write-Host "no main window handle"; exit 1 }
-$sb = New-Object System.Text.StringBuilder 512
-[void][W32]::GetWindowText($h, $sb, 512)
-Write-Host ("title: " + $sb.ToString())
-[void][W32]::ShowWindow($h, 9)
-Start-Sleep -Milliseconds 300
-[void][W32]::SetForegroundWindow($h)
-[void][W32]::SetWindowPos($h, [IntPtr]::new(-1), 0, 0, 0, 0, 0x0001 -bor 0x0002)
-Start-Sleep -Milliseconds 1200
-$r = New-Object RECT
-[void][W32]::GetWindowRect($h, [ref]$r)
-$w = $r.Right - $r.Left; $hgt = $r.Bottom - $r.Top
-Write-Host ("window " + $w + "x" + $hgt + " at " + $r.Left + "," + $r.Top)
-if ($w -le 0 -or $hgt -le 0) { Write-Host "bad rect"; exit 1 }
-$bmp = New-Object System.Drawing.Bitmap($w, $hgt)
+if ($h -eq [IntPtr]::Zero) { Write-Host "no main window"; exit 1 }
+$ok = [WS]::Force($h)
+Write-Host ("foreground=" + $ok)
+Start-Sleep -Milliseconds 1600
+$r = New-Object RECTS
+[void][WS]::GetWindowRect($h, [ref]$r)
+$w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+if ($w -le 0 -or $hh -le 0) { Write-Host "bad rect"; exit 1 }
+$bmp = New-Object System.Drawing.Bitmap($w, $hh)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bmp.Size)
 $out = "D:\111\game\ThornSin\ThornSinGallery\tests\reports\shot-gallery-" + (Get-Date -Format "HHmmss") + ".png"
