@@ -30,7 +30,6 @@ namespace ThornSinGallery
         private readonly int[] _sel = new int[3] { -1, -1, -1 };
         private int _groupPage;
         private int _animPage;
-        private int _skinPage;
 
         private GameObject _spineGo;
         private SkeletonAnimation _sa;
@@ -41,6 +40,10 @@ namespace ThornSinGallery
         private SkeletonData _sd;
         private List<string> _animNames;
         private List<string> _skinNames;
+        private readonly List<string> _skinCatOrder = new List<string>();
+        private readonly Dictionary<string, List<string>> _skinCats = new Dictionary<string, List<string>>();
+        private readonly Dictionary<string, string> _skinPick = new Dictionary<string, string>();
+        private string _skinFocus;
         private string _playing;
         private float _zoom = 1f;
         private float _baseSize = 2f;
@@ -51,6 +54,18 @@ namespace ThornSinGallery
         private bool _dbgScreen;
         private Texture2D _texWhite;
         private float _guiW, _guiH;
+        private float _vw, _vh;
+        private float _uiScale = 1f;
+        private bool _stylesReady;
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct WinRect { public int left, top, right, bottom; }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern System.IntPtr FindWindowW(string cls, string title);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetClientRect(System.IntPtr hWnd, out WinRect rect);
         private bool _rtProbed;
         private bool _testMode;
         private int _testIdx;
@@ -103,9 +118,7 @@ namespace ThornSinGallery
             }
             catch { _onlyIdx = -1; }
             _show = _onlyIdx >= 0 || _testMode;
-            _texWhite = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-            _texWhite.SetPixel(0, 0, Color.white);
-            _texWhite.Apply();
+            try { _texWhite = Texture2D.whiteTexture; } catch { _texWhite = null; }
             for (int i = 0; i < 3; i++) _groups[i] = new List<int>();
             for (int i = 0; i < GalleryData.Count; i++)
             {
@@ -179,11 +192,20 @@ namespace ThornSinGallery
             }
         }
 
+        private void SetUiScale(float s)
+        {
+            _uiScale = Mathf.Clamp(s, 0.6f, 4f);
+            Diag("ui.scale", _uiScale.ToString("0.00"));
+        }
+
+
         private void HandleKeys()
         {
             var kb = Keyboard.current;
             if (kb == null) return;
             if (kb.f9Key.wasPressedThisFrame) _show = !_show;
+            if (kb.minusKey.wasPressedThisFrame) SetUiScale(_uiScale - 0.25f);
+            if (kb.equalsKey.wasPressedThisFrame) SetUiScale(_uiScale + 0.25f);
             if (!_show) return;
             if (kb.downArrowKey.wasPressedThisFrame) MoveSel(1);
             if (kb.upArrowKey.wasPressedThisFrame) MoveSel(-1);
@@ -196,11 +218,22 @@ namespace ThornSinGallery
                 if (kb.pKey.wasPressedThisFrame) StepAnim(-1);
                 if (kb.leftBracketKey.wasPressedThisFrame) StepSkin(-1);
                 if (kb.rightBracketKey.wasPressedThisFrame) StepSkin(1);
+                if (kb.digit1Key.wasPressedThisFrame) CycleSkinCat(1);
+                if (kb.digit2Key.wasPressedThisFrame) CycleSkinCat(2);
+                if (kb.digit3Key.wasPressedThisFrame) CycleSkinCat(3);
+                if (kb.digit4Key.wasPressedThisFrame) CycleSkinCat(4);
+                if (kb.digit5Key.wasPressedThisFrame) CycleSkinCat(5);
+                if (kb.digit6Key.wasPressedThisFrame) CycleSkinCat(6);
+                if (kb.digit7Key.wasPressedThisFrame) CycleSkinCat(7);
+                if (kb.digit8Key.wasPressedThisFrame) CycleSkinCat(8);
+                if (kb.digit9Key.wasPressedThisFrame) CycleSkinCat(9);
                 if (kb.xKey.wasPressedThisFrame) StopAnim();
             }
             if (kb.zKey.wasPressedThisFrame) FitView();
             if (kb.pageDownKey.wasPressedThisFrame) _groupPage++;
             if (kb.pageUpKey.wasPressedThisFrame) _groupPage--;
+            if (kb.minusKey.wasPressedThisFrame) _uiScale = Mathf.Max(0.6f, _uiScale - 0.1f);
+            if (kb.equalsKey.wasPressedThisFrame) _uiScale = Mathf.Min(2f, _uiScale + 0.1f);
         }
 
         private void SetCat(int c)
@@ -217,7 +250,7 @@ namespace ThornSinGallery
             int idx = cur < 0 ? 0 : items.IndexOf(cur);
             idx = (idx + d + items.Count) % items.Count;
             _sel[_cat] = items[idx];
-            int rows = Mathf.Max(3, (int)((_guiH - 130f) / ROW_H));
+            int rows = Mathf.Max(3, (int)((_vh > 0f ? _vh - 130f : _guiH - 130f) / ROW_H));
             _groupPage = Mathf.Max(0, idx / rows);
         }
 
@@ -231,19 +264,30 @@ namespace ThornSinGallery
 
         private void StepSkin(int d)
         {
-            if (_skinNames == null || _skinNames.Count == 0 || _sa == null) return;
-            int idx = 0;
-            try
-            {
-                var sk = _sa.Skeleton;
-                if (sk != null && sk.Skin != null) idx = Mathf.Max(0, _skinNames.IndexOf(sk.Skin.Name));
-            }
-            catch (System.Exception e)
-            {
-                Diag("skin.current.ERR", Ex(e));
-            }
-            idx = (idx + d + _skinNames.Count) % _skinNames.Count;
-            SetSkin(_skinNames[idx]);
+            if (_skinCatOrder.Count == 0 || _sa == null) return;
+            string cat = _skinFocus;
+            if (string.IsNullOrEmpty(cat) || !_skinCats.ContainsKey(cat)) cat = _skinCatOrder[0];
+            StepSkinCat(cat, d);
+        }
+
+        private void CycleSkinCat(int n)
+        {
+            int idx = n - 1;
+            if (idx >= 0 && idx < _skinCatOrder.Count) StepSkinCat(_skinCatOrder[idx], 1);
+        }
+
+        private void StepSkinCat(string cat, int d)
+        {
+            if (_sa == null || !_skinCats.ContainsKey(cat)) return;
+            var opts = _skinCats[cat];
+            if (opts.Count == 0) return;
+            string cur;
+            _skinPick.TryGetValue(cat, out cur);
+            int idx = cur == null ? 0 : Mathf.Max(0, opts.IndexOf(cur));
+            idx = (idx + d + opts.Count) % opts.Count;
+            _skinPick[cat] = opts[idx];
+            _skinFocus = cat;
+            ApplySkinSel();
         }
 
         private void CheckLoad()
@@ -324,21 +368,40 @@ namespace ThornSinGallery
             }
             if (_guiW <= 0f)
             {
-                float f = Screen.dpi > 60f ? Screen.dpi / 96f : 1f;
-                if (f < 1f) f = 1f;
-                _guiW = Screen.width / f;
-                _guiH = Screen.height / f;
-                Diag("gui.size", _guiW.ToString("0") + "x" + _guiH.ToString("0") + " dpi=" + Screen.dpi);
+                float dpif = Screen.dpi > 60f ? Screen.dpi / 96f : 1f;
+                if (dpif < 1f) dpif = 1f;
+                _guiW = Screen.width / dpif;
+                _guiH = Screen.height / dpif;
+                _uiScale = Mathf.Max(1f, _guiW / 1600f);
+                try
+                {
+                    string envs = System.Environment.GetEnvironmentVariable("GALLERY_UI_SCALE");
+                    float sc;
+                    if (!string.IsNullOrEmpty(envs) && float.TryParse(envs, out sc) && sc >= 0.6f && sc <= 4f) _uiScale = sc;
+                }
+                catch { }
+                Diag("gui.size", _guiW.ToString("0") + "x" + _guiH.ToString("0") + " scale=" + _uiScale.ToString("0.00"));
             }
+            _vw = _guiW / _uiScale;
+            _vh = _guiH / _uiScale;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(_uiScale, _uiScale, 1f));
+            if (!_stylesReady)
+            {
+                _stylesReady = true;
+                GUI.skin.label.fontSize = 15;
+                GUI.skin.button.fontSize = 14;
+                GUI.skin.box.fontSize = 14;
+            }
+Paint(new Rect(0f, 0f, 40f, 40f), new Color(1f, 0f, 0f, 1f));
             if (!_dbgScreen)
             {
                 _dbgScreen = true;
-                Diag("screen", _guiW + "x" + _guiH + " dpi=" + Screen.dpi);
+                Diag("screen", _vw + "x" + _vh + " dpi=" + Screen.dpi);
             }
             if (_rt != null && _sa != null)
             {
-                float boxW = _guiW - 2 * PANEL_W - 24f;
-                float boxH = _guiH - 60f;
+                float boxW = _vw - 2 * PANEL_W - 24f;
+                float boxH = _vh - 60f;
                 float vw = boxW, vh = boxW / _rtAsp;
                 if (vh > boxH) { vh = boxH; vw = boxH * _rtAsp; }
                 vw = Mathf.Max(64f, vw); vh = Mathf.Max(64f, vh);
@@ -348,7 +411,7 @@ namespace ThornSinGallery
                 GUI.Label(new Rect(img.x + 10f, img.y + 6f, img.width - 20f, 22f), _currentTitle + (_playing != null ? "  |  " + _playing : ""));
             }
 
-            Paint(new Rect(0, 0, PANEL_W, _guiH), new Color(0.05f, 0.06f, 0.09f, 0.98f));
+            Paint(new Rect(0, 0, PANEL_W, _vh), new Color(0.05f, 0.06f, 0.09f, 0.98f));
             GUI.Label(new Rect(8, 6, PANEL_W - 40, 22), "ThornSin Gallery");
             if (GUI.Button(new Rect(PANEL_W - 30, 6, 22, 22), "x")) { _show = false; return; }
 
@@ -367,7 +430,7 @@ namespace ThornSinGallery
             {
                 var old2 = GUI.color;
                 GUI.color = new Color(1f, 0.8f, 0.3f, 1f);
-                GUI.Label(new Rect(_guiW / 2f - 100f, _guiH - 40f, 200f, 24f), "loading...");
+                GUI.Label(new Rect(_vw / 2f - 100f, _vh - 40f, 200f, 24f), "loading...");
                 GUI.color = old2;
             }
         }
@@ -375,7 +438,7 @@ namespace ThornSinGallery
         private void DrawGroupList()
         {
             var items = _groups[_cat];
-            float contentH = _guiH - 130f;
+            float contentH = _vh - 130f;
             int rows = Mathf.Max(3, (int)(contentH / ROW_H));
             int pages = Mathf.Max(1, (items.Count + rows - 1) / rows);
             _groupPage = Mathf.Clamp(_groupPage, 0, pages - 1);
@@ -397,7 +460,7 @@ namespace ThornSinGallery
                 }
                 GUI.color = old;
             }
-            float py = _guiH - 34f;
+            float py = _vh - 34f;
             if (GUI.Button(new Rect(8, py, 90, 24), "Prev")) { _groupPage--; }
             GUI.Label(new Rect(104, py + 2, 110, 24), (_groupPage + 1) + "/" + pages);
             if (GUI.Button(new Rect(PANEL_W - 98, py, 90, 24), "Next")) { _groupPage++; }
@@ -406,11 +469,11 @@ namespace ThornSinGallery
 
         private void DrawAnimPanel()
         {
-            float x = _guiW - PANEL_W;
-            Paint(new Rect(x, 0, PANEL_W, _guiH), new Color(0.05f, 0.06f, 0.09f, 0.98f));
+            float x = _vw - PANEL_W;
+            Paint(new Rect(x, 0, PANEL_W, _vh), new Color(0.05f, 0.06f, 0.09f, 0.98f));
             GUI.Label(new Rect(x + 8, 6, PANEL_W - 16, 22), "zoom " + _zoom.ToString("0.00"));
             float animTop = 32f;
-            float animH = _guiH * 0.48f - 40f;
+            float animH = _vh * 0.48f - 40f;
             int animRows = Mathf.Max(3, (int)(animH / ROW_H));
             int animPages = Mathf.Max(1, (_animNames.Count + animRows - 1) / animRows);
             _animPage = Mathf.Clamp(_animPage, 0, animPages - 1);
@@ -431,29 +494,23 @@ namespace ThornSinGallery
             if (GUI.Button(new Rect(x + PANEL_W - 98, apy, 90, 24), ">")) { _animPage++; }
 
             float skinTop = apy + 34f;
-            GUI.Label(new Rect(x + 8, skinTop, PANEL_W - 16, 22), "skins");
+            GUI.Label(new Rect(x + 8, skinTop, PANEL_W - 16, 22), "skins (click = next)");
             skinTop += 24f;
-            float skinH = _guiH - skinTop - 96f;
-            int skinRows = Mathf.Max(2, (int)(skinH / ROW_H));
-            int skinPages = Mathf.Max(1, (_skinNames.Count + skinRows - 1) / skinRows);
-            _skinPage = Mathf.Clamp(_skinPage, 0, skinPages - 1);
-            int sStart = _skinPage * skinRows;
-            int sEnd = Mathf.Min(sStart + skinRows, _skinNames.Count);
-            for (int i = sStart; i < sEnd; i++)
+            int catRows = Mathf.Max(2, (int)((_vh - skinTop - 96f) / ROW_H));
+            int cCount = Mathf.Min(_skinCatOrder.Count, catRows);
+            for (int i = 0; i < cCount; i++)
             {
-                string s = _skinNames[i];
-                var r = new Rect(x + 8, skinTop + (i - sStart) * ROW_H, PANEL_W - 16, ROW_H - 2);
+                string cat = _skinCatOrder[i];
+                string pick;
+                _skinPick.TryGetValue(cat, out pick);
+                var r = new Rect(x + 8, skinTop + i * ROW_H, PANEL_W - 16, ROW_H - 2);
                 var old = GUI.color;
-                if (_currentSkin != null && _currentSkin == s) GUI.color = new Color(1f, 1f, 0.45f, 1f);
-                if (GUI.Button(r, s)) SetSkin(s);
+                if (_skinFocus == cat) GUI.color = new Color(1f, 1f, 0.45f, 1f);
+                if (GUI.Button(r, cat + ": " + (pick == null ? "-" : pick))) StepSkinCat(cat, 1);
                 GUI.color = old;
             }
-            float spy = skinTop + skinRows * ROW_H + 2f;
-            if (GUI.Button(new Rect(x + 8, spy, 90, 24), "<")) { _skinPage--; }
-            GUI.Label(new Rect(x + 104, spy + 2, 110, 24), (_skinPage + 1) + "/" + skinPages);
-            if (GUI.Button(new Rect(x + PANEL_W - 98, spy, 90, 24), ">")) { _skinPage++; }
-            if (GUI.Button(new Rect(x + 8, _guiH - 34f, 150, 24), "stop")) StopAnim();
-            if (GUI.Button(new Rect(x + PANEL_W - 158, _guiH - 34f, 150, 24), "fit")) FitView();
+            if (GUI.Button(new Rect(x + 8, _vh - 34f, 150, 24), "stop")) StopAnim();
+            if (GUI.Button(new Rect(x + PANEL_W - 158, _vh - 34f, 150, 24), "fit")) FitView();
         }
 
         private string _currentSkin;
@@ -532,20 +589,20 @@ namespace ThornSinGallery
                 {
                     _skinNames.Add(sd.DefaultSkin.Name);
                 }
+                BuildSkinCats();
                 Stage(7, "spine-create");
                 CreateViewer(sda, sd);
                 Stage(8, "anim-start");
                 _playing = null;
                 _currentTitle = GalleryData.NAMES[_sel[_cat]];
                 _animPage = 0;
-                _skinPage = 0;
                 if (_animNames.Count > 0)
                 {
                     string pickAnim = _skinNames.Contains("_fullskin/_origin") ? PickDefaultAnim() : _animNames[0];
                     PlayAnim(pickAnim);
                     _refitAt = Time.frameCount + 3;
                 }
-                if (_skinNames.Contains("_fullskin/_origin")) SetSkin("_fullskin/_origin");
+                if (_skinNames.Count > 0) ApplySkinSel();
                 _log.LogInfo("loaded ok, anims=" + _animNames.Count + " skins=" + _skinNames.Count);
                 if (_testMode)
                 {
@@ -713,6 +770,10 @@ namespace ThornSinGallery
             _sd = null;
             _animNames = null;
             _skinNames = null;
+            _skinCatOrder.Clear();
+            _skinCats.Clear();
+            _skinPick.Clear();
+            _skinFocus = null;
             _playing = null;
             _currentSkin = null;
         }
@@ -777,6 +838,72 @@ namespace ThornSinGallery
             catch (System.Exception e)
             {
                 Diag("SetSkin.ERR", Ex(e));
+            }
+        }
+
+        private void BuildSkinCats()
+        {
+            _skinCatOrder.Clear();
+            _skinCats.Clear();
+            _skinPick.Clear();
+            _skinFocus = null;
+            if (_skinNames == null) return;
+            for (int i = 0; i < _skinNames.Count; i++)
+            {
+                string s = _skinNames[i];
+                int slash = s.IndexOf('/');
+                if (slash <= 0) continue;
+                string cat = s.Substring(0, slash);
+                string opt = s.Substring(slash + 1);
+                List<string> opts;
+                if (!_skinCats.TryGetValue(cat, out opts))
+                {
+                    opts = new List<string>();
+                    _skinCats[cat] = opts;
+                    _skinCatOrder.Add(cat);
+                }
+                opts.Add(opt);
+            }
+            for (int c = 0; c < _skinCatOrder.Count; c++)
+            {
+                var opts = _skinCats[_skinCatOrder[c]];
+                string pick = null;
+                for (int i = 0; i < opts.Count; i++) { if (opts[i] == "origin") { pick = "origin"; break; } }
+                if (pick == null) for (int i = 0; i < opts.Count; i++) { if (opts[i] == "nude") { pick = "nude"; break; } }
+                if (pick == null) pick = opts[0];
+                _skinPick[_skinCatOrder[c]] = pick;
+            }
+        }
+
+        private void ApplySkinSel()
+        {
+            if (_sa == null || _sd == null) return;
+            try
+            {
+                var sk = _sa.Skeleton;
+                var combo = new Skin("gallery.combo");
+                var baseSkin = _sd.FindSkin("default");
+                if (baseSkin != null) combo.AddSkin(baseSkin);
+                var full = _sd.FindSkin("_fullskin/_origin");
+                if (full != null) combo.AddSkin(full);
+                int n = 0;
+                for (int c = 0; c < _skinCatOrder.Count; c++)
+                {
+                    string cat = _skinCatOrder[c];
+                    string pick;
+                    if (!_skinPick.TryGetValue(cat, out pick) || string.IsNullOrEmpty(pick)) continue;
+                    var part = _sd.FindSkin(cat + "/" + pick);
+                    if (part != null) { combo.AddSkin(part); n++; }
+                }
+                sk.SetSkin(combo);
+                sk.SetSlotsToSetupPose();
+                _currentSkin = "combo";
+                _refitAt = Time.frameCount + 2;
+                _log.LogInfo("skins -> " + n + " categories + base");
+            }
+            catch (System.Exception e)
+            {
+                Diag("ApplySkinSel.ERR", Ex(e));
             }
         }
 
