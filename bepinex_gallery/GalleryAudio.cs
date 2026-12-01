@@ -137,13 +137,13 @@ namespace ThornSinGallery
             if (Play(path, true)) Note("[GalleryAudio] music start " + Path.GetFileName(path));
         }
 
-        public void PlayNamed(string mustContain, string kind)
+        public string PlayNamed(string mustContain, string kind)
         {
             try
             {
-                if (string.IsNullOrEmpty(mustContain)) return;
+                if (string.IsNullOrEmpty(mustContain)) return null;
                 string[] files = List(string.IsNullOrEmpty(kind) ? "sfx" : kind);
-                if (files == null || files.Length == 0) return;
+                if (files == null || files.Length == 0) return null;
                 string hit = null;
                 string needle = mustContain.ToLower();
                 for (int i = 0; i < files.Length; i++)
@@ -153,11 +153,12 @@ namespace ThornSinGallery
                     string low = f.ToLower();
                     if (low.IndexOf(needle) >= 0) { hit = f; break; }
                 }
-                if (hit == null) return;
+                if (hit == null) return null;
                 PlayEffect(hit);
                 Note("sfx.play " + hit);
+                return hit;
             }
-            catch { }
+            catch { return null; }
         }
 
         public void PlayEffect(string path)

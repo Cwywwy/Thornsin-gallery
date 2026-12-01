@@ -1,4 +1,4 @@
-﻿// GalleryBehaviour.cs | dsh-agent | bepinex_gallery | in-game gallery UI + spine playback
+// GalleryBehaviour.cs | dsh-agent | bepinex_gallery | in-game gallery UI + spine playback
 // revision history:
 // 2026-12-01: initial version - F9 panel, Addressables load, SkeletonGraphic viewer
 // 2026-12-01: switch input to Input System keyboard, add exception logging, test-panel default on
@@ -260,7 +260,23 @@ namespace ThornSinGallery
                 var data = ev.Data;
                 if (data == null) return;
                 string audio = data.AudioPath;
-                if (string.IsNullOrEmpty(audio)) return;
+                if (string.IsNullOrEmpty(audio))
+                {
+                    // PlaySe 之类的事件没有音频路径，但会带字符串参数（可能是音效名），尝试按名字播放
+                    string cueName = ev.String;
+                    if (!string.IsNullOrEmpty(cueName) && (cueName.Length < 3 || cueName.IndexOf(',') >= 0)) cueName = null;
+                    if (!string.IsNullOrEmpty(cueName) && GalleryAudio.Instance != null)
+                    {
+                        try
+                        {
+                            string hit = GalleryAudio.Instance.PlayNamed(cueName, "sfx");
+                            if (hit == null) hit = GalleryAudio.Instance.PlayNamed(cueName, "voc");
+                            Diag("sound.cue", cueName + " -> " + (hit ?? "miss"));
+                        }
+                        catch { }
+                    }
+                    return;
+                }
                 string cue = audio.Replace(".wav", "").Replace(".WAV", "").Trim();
                 string name = NormalizeCue(cue);
                 if (!GallerySoundData.TryGetGuid(name, out int d1, out int d2, out int d3, out int d4))
@@ -1287,6 +1303,9 @@ namespace ThornSinGallery
                 var combo = new Skin("gallery.combo");
                 var baseSkin = _sd.FindSkin("default");
                 if (baseSkin != null) combo.AddSkin(baseSkin);
+                // 部分骨架（如 HCG01）把眼睛/表情放在 skin-base 里，必须补上否则没有脸
+                var skinBase = _sd.FindSkin("skin-base");
+                if (skinBase != null) combo.AddSkin(skinBase);
                 var full = _sd.FindSkin("_fullskin/_origin");
                 if (full != null) combo.AddSkin(full);
                 int n = 0;
