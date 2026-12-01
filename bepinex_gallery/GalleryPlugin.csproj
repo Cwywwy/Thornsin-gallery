@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -20,6 +20,7 @@
     <Compile Include="GalleryPlugin.cs" />
     <Compile Include="GalleryBehaviour.cs" />
     <Compile Include="GalleryData.cs" />
+    <Compile Include="GalleryAudio.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -51,6 +52,18 @@
       <HintPath>..\..\BepInEx\interop\UnityEngine.UIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>..\..\BepInEx\interop\UnityEngine.AudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>..\..\BepInEx\interop\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAudioModule">
+      <HintPath>..\..\BepInEx\interop\UnityEngine.UnityWebRequestAudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>..\..\BepInEx\interop\UnityEngine.UI.dll</HintPath>
       <Private>false</Private>
@@ -75,10 +88,14 @@
       <HintPath>..\..\BepInEx\interop\Unity.ResourceManager.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="Il2Cppmscorlib">
+    <Reference Include="Il2CppSystem">
+      <HintPath>..\..\BepInEx\interop\Il2CppSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>    <Reference Include="Il2Cppmscorlib">
       <HintPath>..\..\BepInEx\interop\Il2Cppmscorlib.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
 
 </Project>
+

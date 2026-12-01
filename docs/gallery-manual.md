@@ -25,7 +25,15 @@
 - 切换皮肤：右栏下方按类别列出（饰品/服装/鞋/袜/武器等），**点击某行 = 该类别切到下一个选项**；`[` `]` 切换当前聚焦类别，`1`–`9` 直接跳到第 N 个类别。游戏默认只显示一种组合，本插件改为按类别叠加，因此可自由混搭（如 `shoes: black high heel` + `stockings: black knee socks` + `clothes: origin`）。
 - 界面尺寸：默认按屏幕宽度自适应（设计宽度 1600、默认缩放约为屏宽/1600）；`-` 缩小 / `=` 放大（0.6–4 倍）；也可在启动前设置环境变量 `GALLERY_UI_SCALE`（如 `1.5`）固定缩放。面板与渲染窗口始终居中。
 - `X` 停止动画；`Z` 重新取景；`←/→` 切分类；`PgUp/PgDn` 翻组页。
-- 关闭：再按 `F9`，或点面板标题右侧 `x`。
+- 关闭：再按 `F9`，或点面板标题右侧 `x`（会自动停止正在播放的背景音乐）。
+- 界面大小：`-` / `=` 实时缩放（0.6–4 倍），或用环境变量 `GALLERY_UI_SCALE` 固定；默认按屏幕宽度自适应。
+
+### 声音（Audio 页）
+
+- 顶部页签 `Audio`：`Music`（12 首）、`Voice`（205 段语音）、`SFX`（604 个音效），点击列表项即播放；`<` `>` 翻页。
+- `M` 静音 / 取消静音；`K` 停止全部声音；右下 `now:` 显示当前曲名。
+- 加载任意组时，会按组名自动选背景音乐（shop→商店、Boss_04→Boss、Remember→回忆、CG→CG、Player→Home、其余→Stage02），关闭面板即停。
+- 音频需要先把 FMOD bank 解成 WAV（见 README「声音（可选）」），默认目录 `tools\audio_out\{mus,sfx,voc}`，可用 `GALLERY_AUDIO_DIR` 覆盖。
 - 说明：面板隐藏时左上角保留 `Gallery (F9)` 按钮；`F9` 同时走 Input System 与 IMGUI 两个通道，保证在各种输入状态下都能呼出。
 
 ## 3. 独立网页画廊
@@ -68,5 +76,7 @@ Remove-Item D:\111\game\ThornSin\BepInEx\plugins\ThornSinGallery -Recurse -Force
 | 加载组后黑屏 | 该组首动画可能是测试动画，点选 `idle` / 其他动画；或按 `Z` 重取景 |
 | 界面太小 / 太大 | 按 `=` / `-` 调整；或在启动前设 `GALLERY_UI_SCALE=1.2`（数值即缩放倍数） |
 | 点击不灵 | 用键盘操作（方向键 + Enter；N/P 切动画；数字键切皮肤类别） |
+| Audio 页显示 udio not ready | 	ools\audio_out 不存在或为空：按 README 用 vgmstream 提取，或设 GALLERY_AUDIO_DIR |
+| 音乐/语音没声音 | 确认系统未静音、游戏音量未关；M 切换静音；日志应有 [GalleryAudio] play ok ... |
 | 皮肤缺件（如只有鞋没有腿） | 点对应类别行叠加：例如 `clothes`、`stockings` 选 `origin`，或直接选 `_fullskin: _origin` |
 | 杀软拦截 `winhttp.dll` | 将 `D:\111\game\ThornSin` 加入白名单（用户已接受） |

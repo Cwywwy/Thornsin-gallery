@@ -1,4 +1,4 @@
-# 仓库不含游戏提取资源与重型二进制（遵守计划书约定）
+﻿# 仓库不含游戏提取资源与重型二进制（遵守计划书约定）
 extract_tool/output/
 web_gallery/data/
 tools/downloads/
@@ -11,3 +11,4 @@ tests/reports/save-backup-baseline/
 bepinex_gallery/bin/
 bepinex_gallery/obj/
 *.log
+tools/audio_out/

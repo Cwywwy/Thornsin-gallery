@@ -19,15 +19,17 @@ namespace ThornSinGallery
 {
     public class GalleryBehaviour : MonoBehaviour
     {
-        private static readonly string[] CATS = { "CG", "Player", "Enemy" };
+        private static readonly string[] CATS = { "CG", "Player", "Enemy", "Audio" };
         private const float ROW_H = 26f;
         private const float PANEL_W = 320f;
-        private const bool TEST_AUTO_LOAD = true;
+        private static readonly bool TEST_AUTO_LOAD = System.Environment.GetEnvironmentVariable("GALLERY_AUTO_LOAD") == "1";
 
         private ManualLogSource _log;
         private bool _show;
         private int _cat;
         private readonly int[] _sel = new int[3] { -1, -1, -1 };
+        private int _audioKind;
+        private int _audioPage;
         private int _groupPage;
         private int _animPage;
 
@@ -94,7 +96,7 @@ namespace ThornSinGallery
         {
             int cnt;
             _diag.TryGetValue(key, out cnt);
-            if (cnt >= 3) return;
+            if (cnt >= 12) return;
             _diag[key] = cnt + 1;
             if (_log != null) _log.LogInfo("[DIAG] " + key + " #" + (cnt + 1) + (info != null ? " " + info : ""));
         }
@@ -108,6 +110,37 @@ namespace ThornSinGallery
         private void Awake()
         {
             _log = BepInEx.Logging.Logger.CreateLogSource("ThornSinGallery.Gallery");
+            try { GalleryAudio.LogInfo = delegate(string m) { Diag("audio", m); }; GalleryAudio.Init(gameObject); } catch (System.Exception e) { Diag("audio.init.ERR", Ex(e)); }
+            try
+            {
+                string tab = System.Environment.GetEnvironmentVariable("GALLERY_TAB");
+                int tv;
+                if (!string.IsNullOrEmpty(tab) && int.TryParse(tab, out tv) && tv >= 0 && tv < 4)
+                {
+                    _cat = tv;
+                    _show = true;
+                }
+            }
+            catch { }
+            try
+            {
+                string at = System.Environment.GetEnvironmentVariable("GALLERY_AUDIO_TEST");
+                if (!string.IsNullOrEmpty(at))
+                {
+                    string[] parts = at.Split(':');
+                    if (parts.Length == 2)
+                    {
+                        string[] fs2 = GalleryAudio.List(parts[0]);
+                        int ix;
+                        if (int.TryParse(parts[1], out ix) && ix >= 0 && ix < fs2.Length)
+                        {
+                            if (parts[0] == "mus") GalleryAudio.Instance.PlayMusic(fs2[ix]);
+                            else GalleryAudio.Instance.PlayEffect(fs2[ix]);
+                        }
+                    }
+                }
+            }
+            catch (System.Exception e) { Diag("audio.test.ERR", Ex(e)); }
             try { _testMode = System.Environment.GetEnvironmentVariable("GALLERY_TEST_ALL") == "1"; }
             catch { _testMode = false; }
             try
@@ -117,7 +150,7 @@ namespace ThornSinGallery
                 if (!string.IsNullOrEmpty(only) && int.TryParse(only, out oi) && oi >= 0 && oi < GalleryData.Count) _onlyIdx = oi;
             }
             catch { _onlyIdx = -1; }
-            _show = _onlyIdx >= 0 || _testMode;
+            _show = _show || _onlyIdx >= 0 || _testMode;
             try { _texWhite = Texture2D.whiteTexture; } catch { _texWhite = null; }
             for (int i = 0; i < 3; i++) _groups[i] = new List<int>();
             for (int i = 0; i < GalleryData.Count; i++)
@@ -138,7 +171,8 @@ namespace ThornSinGallery
         {
             try
             {
-                HandleKeys();
+                try { if (GalleryAudio.Instance != null) GalleryAudio.Instance.Poll(); } catch (System.Exception e) { Diag("audio.poll.ERR", Ex(e)); }
+            HandleKeys();
                 CheckLoad();
                 if (_refitAt > 0 && Time.frameCount >= _refitAt)
                 {
@@ -203,7 +237,11 @@ namespace ThornSinGallery
         {
             var kb = Keyboard.current;
             if (kb == null) return;
-            if (kb.f9Key.wasPressedThisFrame) _show = !_show;
+            if (kb.f9Key.wasPressedThisFrame)
+            {
+                _show = !_show;
+                if (!_show && GalleryAudio.Instance != null) GalleryAudio.Instance.Stop();
+            }
             if (kb.minusKey.wasPressedThisFrame) SetUiScale(_uiScale - 0.25f);
             if (kb.equalsKey.wasPressedThisFrame) SetUiScale(_uiScale + 0.25f);
             if (!_show) return;
@@ -234,16 +272,34 @@ namespace ThornSinGallery
             if (kb.pageUpKey.wasPressedThisFrame) _groupPage--;
             if (kb.minusKey.wasPressedThisFrame) _uiScale = Mathf.Max(0.6f, _uiScale - 0.1f);
             if (kb.equalsKey.wasPressedThisFrame) _uiScale = Mathf.Min(2f, _uiScale + 0.1f);
+            if (kb.mKey.wasPressedThisFrame)
+            {
+                var ga = GalleryAudio.Instance;
+                if (ga != null)
+                {
+                    ga.Muted = !ga.Muted;
+                    if (ga.Muted) ga.Stop();
+                    _log.LogInfo("audio muted=" + ga.Muted);
+                }
+            }
+            if (kb.kKey.wasPressedThisFrame && GalleryAudio.Instance != null) GalleryAudio.Instance.Stop();
+            if (_cat >= 3)
+            {
+                if (kb.pageDownKey.wasPressedThisFrame) _audioPage++;
+                if (kb.pageUpKey.wasPressedThisFrame) _audioPage--;
+            }
         }
 
         private void SetCat(int c)
         {
-            _cat = c;
+            _cat = Mathf.Clamp(c, 0, CATS.Length - 1);
             _groupPage = 0;
+            _audioPage = 0;
         }
 
         private void MoveSel(int d)
         {
+            if (_cat >= 3) return;
             var items = _groups[_cat];
             if (items.Count == 0) return;
             int cur = _sel[_cat];
@@ -392,7 +448,6 @@ namespace ThornSinGallery
                 GUI.skin.button.fontSize = 14;
                 GUI.skin.box.fontSize = 14;
             }
-Paint(new Rect(0f, 0f, 40f, 40f), new Color(1f, 0f, 0f, 1f));
             if (!_dbgScreen)
             {
                 _dbgScreen = true;
@@ -415,16 +470,16 @@ Paint(new Rect(0f, 0f, 40f, 40f), new Color(1f, 0f, 0f, 1f));
             GUI.Label(new Rect(8, 6, PANEL_W - 40, 22), "ThornSin Gallery");
             if (GUI.Button(new Rect(PANEL_W - 30, 6, 22, 22), "x")) { _show = false; return; }
 
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < CATS.Length; k++)
             {
-                var r = new Rect(8 + k * 100, 30, 96, 24);
+                var r = new Rect(8 + k * 78, 30, 74, 24);
                 var old = GUI.color;
                 if (_cat == k) GUI.color = new Color(1f, 1f, 0.45f, 1f);
                 if (GUI.Button(r, CATS[k])) SetCat(k);
                 GUI.color = old;
             }
 
-            DrawGroupList();
+            if (_cat < 3) DrawGroupList(); else DrawAudioPanel();
             if (_animNames != null) DrawAnimPanel();
             if (_loading)
             {
@@ -433,6 +488,64 @@ Paint(new Rect(0f, 0f, 40f, 40f), new Color(1f, 0f, 0f, 1f));
                 GUI.Label(new Rect(_vw / 2f - 100f, _vh - 40f, 200f, 24f), "loading...");
                 GUI.color = old2;
             }
+        }
+
+        private void DrawAudioPanel()
+        {
+            if (GalleryAudio.Instance == null)
+            {
+                GUI.Label(new Rect(8, 90, PANEL_W - 16, 22), "audio not ready");
+                return;
+            }
+            string[] kinds = { "Music", "Voice", "SFX" };
+            for (int k = 0; k < kinds.Length; k++)
+            {
+                var r = new Rect(8 + k * 100, 62, 96, 22);
+                var oldk = GUI.color;
+                if (_audioKind == k) GUI.color = new Color(1f, 1f, 0.45f, 1f);
+                if (GUI.Button(r, kinds[k])) { _audioKind = k; _audioPage = 0; }
+                GUI.color = oldk;
+            }
+            string kind = _audioKind == 0 ? "mus" : (_audioKind == 1 ? "voc" : "sfx");
+            string[] files = GalleryAudio.List(kind);
+            float contentH = _vh - 160f;
+            int rows = Mathf.Max(3, (int)(contentH / ROW_H));
+            int pages = Mathf.Max(1, (files.Length + rows - 1) / rows);
+            _audioPage = Mathf.Clamp(_audioPage, 0, pages - 1);
+            int start = _audioPage * rows;
+            int end = Mathf.Min(start + rows, files.Length);
+            for (int i = start; i < end; i++)
+            {
+                string label = ShortAudioName(files[i]);
+                var r = new Rect(8, 92 + (i - start) * ROW_H, PANEL_W - 16, ROW_H - 2);
+                if (GUI.Button(r, label))
+                {
+                    if (_audioKind == 0) GalleryAudio.Instance.PlayMusic(files[i]);
+                    else GalleryAudio.Instance.PlayEffect(files[i]);
+                }
+            }
+            float py = _vh - 34f;
+            if (GUI.Button(new Rect(8, py, 90, 24), "Prev")) _audioPage--;
+            GUI.Label(new Rect(104, py + 2, 110, 24), (_audioPage + 1) + "/" + pages);
+            if (GUI.Button(new Rect(PANEL_W - 98, py, 90, 24), "Next")) _audioPage++;
+            string now = GalleryAudio.Instance.CurrentMusic;
+            GUI.Label(new Rect(8, py - 26, PANEL_W - 16, 22), "now: " + (now == "" ? "-" : ShortAudioName(now)));
+        }
+
+        private static string ShortAudioName(string path)
+        {
+            string n = System.IO.Path.GetFileNameWithoutExtension(path);
+            if (n.StartsWith("MUS_")) n = n.Substring(4);
+            else if (n.StartsWith("SFX_")) n = n.Substring(4);
+            else if (n.StartsWith("VOC_")) n = n.Substring(4);
+            int cut = n.IndexOf("_MAS_", System.StringComparison.Ordinal);
+            if (cut > 0) n = n.Substring(0, cut);
+            cut = n.IndexOf("_BPM", System.StringComparison.Ordinal);
+            if (cut > 0) n = n.Substring(0, cut);
+            cut = n.IndexOf("-00", System.StringComparison.Ordinal);
+            if (cut > 0) n = n.Substring(0, cut);
+            if (n.Length > 30) n = n.Substring(0, 30);
+            return n;
         }
 
         private void DrawGroupList()
@@ -594,7 +707,8 @@ Paint(new Rect(0f, 0f, 40f, 40f), new Color(1f, 0f, 0f, 1f));
                 CreateViewer(sda, sd);
                 Stage(8, "anim-start");
                 _playing = null;
-                _currentTitle = GalleryData.NAMES[_sel[_cat]];
+                int tgi = (_loadGidx >= 0 && _loadGidx < GalleryData.Count) ? _loadGidx : 0;
+                _currentTitle = GalleryData.NAMES[tgi];
                 _animPage = 0;
                 if (_animNames.Count > 0)
                 {
@@ -604,6 +718,15 @@ Paint(new Rect(0f, 0f, 40f, 40f), new Color(1f, 0f, 0f, 1f));
                 }
                 if (_skinNames.Count > 0) ApplySkinSel();
                 _log.LogInfo("loaded ok, anims=" + _animNames.Count + " skins=" + _skinNames.Count);
+                try
+                {
+                    if (GalleryAudio.Instance != null)
+                    {
+                        string mpath = GalleryAudio.MusicFor(_currentTitle);
+                        if (!string.IsNullOrEmpty(mpath)) GalleryAudio.Instance.PlayMusic(mpath);
+                    }
+                }
+                catch (System.Exception e) { Diag("audio.music.ERR", Ex(e)); }
                 if (_testMode)
                 {
                     _testOk++;

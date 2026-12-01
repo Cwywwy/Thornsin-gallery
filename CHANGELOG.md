@@ -1,5 +1,12 @@
 # 变更日志
 
+## 2026-12-01（迭代 3）
+
+- 新增游戏内声音：winmm `waveOut` 直读 WAV（Unity `AudioClip.Create` 在该 IL2CPP 构建里是空壳，`DownloadHandlerAudioClip` 也无该构造，故绕开 Unity 音频栈）。
+- 新增 `Audio` 页签（音乐 12 / 语音 205 / 音效 604，可分页试听），`M` 静音、`K` 停止；加载组时按名字启发式自动放背景乐，关闭面板停止。
+- 音频资产不入库：需用 vgmstream 从 FMOD bank 提取到 `tools/audio_out`（README 有命令），或用 `GALLERY_AUDIO_DIR` 指定目录。
+- 曲名显示缩短（去前缀与 BPM 后缀）；`GALLERY_AUTO_LOAD` 改为需显式开启（默认不自动加载首组）。
+
 ## 2026-12-01（迭代 2）
 
 - 皮肤改为按类别叠加：从 `skins` 名字自动推导类别（饰品/服装/鞋/袜/武器等），每类单选并可自由混搭；修复了原实现只能整套皮肤、导致 default/鞋子组缺腿的问题。

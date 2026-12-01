@@ -2,7 +2,7 @@
 
 为 Unity IL2CPP 游戏 **ThornSin（棘罪修女）v0.7.5** 制作的双端画廊：
 
-1. **游戏内插件**：随时按 `F9` 呼出，浏览全部 76 组 Spine 角色（CG 演出 17 组 / 玩家 5 组 / 敌人 54 组），可切换动画与皮肤；
+1. **游戏内插件**：随时按 `F9` 呼出，浏览全部 76 组 Spine 角色（CG 演出 17 组 / 玩家 5 组 / 敌人 54 组），可切换动画与皮肤，并带背景音乐与音效试听（可选）；
 2. **独立网页画廊**：解包后生成的本地静态站点，分类浏览 130 项素材（含静态 CG 帧、Spine 动画播放）。
 
 > 仅个人使用，仓库不包含任何游戏提取资源；游戏本体文件不改、不删。
@@ -46,6 +46,21 @@ Copy-Item .\bepinex_gallery\bin\ThornSinGallery.dll,D:\111\game\ThornSin\BepInEx
 | `X` | 停止动画 |
 | `Z` | 重新适配窗口取景 |
 | `←` `→` | 切换分类；`PgUp` `PgDn` 翻组页 |
+| `Audio` 页签 | 音乐 / 语音 / 音效列表，点击试听；`M` 静音、`K` 停止 |
+
+### 声音（可选）
+
+插件不内置音频，需要先从游戏 FMOD bank 提取 WAV（vgmstream 在工具箱里，`tools\downloads\toolbox_v1.0\ThornSin修改器工具箱_v1.0\tools\vgmstream\vgmstream-cli.exe`）：
+
+```powershell
+$bank = "D:\111\game\ThornSin\ThornSin_Data\StreamingAssets"
+$vg = ".\tools\downloads\toolbox_v1.0\ThornSin修改器工具箱_v1.0\tools\vgmstream\vgmstream-cli.exe"
+& $vg -S 0 -o ".\tools\audio_out\mus\?n.wav" "$bank\MUS.bank"
+& $vg -S 0 -o ".\tools\audio_out\sfx\?n.wav" "$bank\SFX.bank"
+& $vg -S 0 -o ".\tools\audio_out\voc\?n.wav" "$bank\VOC.bank"
+```
+
+默认读取 `tools\audio_out\{mus,sfx,voc}`，可用环境变量 `GALLERY_AUDIO_DIR` 指向别处。加载组时按名字自动选背景音（商店/回忆/Boss/CG/玩家…），关闭面板即停。
 
 ### 卸载
 
