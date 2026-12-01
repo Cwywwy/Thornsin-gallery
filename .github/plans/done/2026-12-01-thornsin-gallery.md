@@ -158,3 +158,4 @@ Core 稳定、Modules 可独立启停：卸载 web_gallery 不影响插件，反
 - 迭代 2（2026-12-01）：界面尺寸改为「设计宽 1600 + GUI.matrix 等比缩放」，居中修复、字号提升、支持 -/= 与 `GALLERY_UI_SCALE` 调节。
 - 待办：游戏内/网页画廊音频接入（FMOD 或 wav 提取）；独立外部画廊 exe（Electron/Tauri）。
 - 迭代 3（2026-12-01 晚）：游戏内声音（FMOD bank → vgmstream 提取 → winmm waveOut 播放，Audio 页签）；外部独立版改为 .NET 6 + WebView2 自包含 exe（Electron 运行时下载失败）；提交 2463110 并推送 main。
+- 迭代 3 合规：仓库仅保留技术代码；截图与反编译产物移出并重写历史；新增 LICENSE 与 docs/getting-started.md；main 重写为 a8352e0 并 force-push。

@@ -2,6 +2,7 @@
 
 ## 2026-12-01（迭代 3）
 
+- 仓库合规调整（版权）：只同步技术代码——新增 LICENSE（MIT + 素材声明）与 docs/getting-started.md（新手完整流程）；游戏截图、反编译导出（dll_surface.txt）移出版本控制并重写历史（main 已 force-push），新增 .gitignore 规则避免再次误提交。
 - 新增游戏内声音：winmm `waveOut` 直读 WAV（Unity `AudioClip.Create` 在该 IL2CPP 构建里是空壳，`DownloadHandlerAudioClip` 也无该构造，故绕开 Unity 音频栈）。
 - 新增 `Audio` 页签（音乐 12 / 语音 205 / 音效 604，可分页试听），`M` 静音、`K` 停止；加载组时按名字启发式自动放背景乐，关闭面板停止。
 - 音频资产不入库：需用 vgmstream 从 FMOD bank 提取到 `tools/audio_out`（README 有命令），或用 `GALLERY_AUDIO_DIR` 指定目录。
