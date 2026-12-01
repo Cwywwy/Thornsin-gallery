@@ -36,6 +36,19 @@
 - 音频需要先把 FMOD bank 解成 WAV（见 README「声音（可选）」），默认目录 `tools\audio_out\{mus,sfx,voc}`，可用 `GALLERY_AUDIO_DIR` 覆盖。
 - 说明：面板隐藏时左上角保留 `Gallery (F9)` 按钮；`F9` 同时走 Input System 与 IMGUI 两个通道，保证在各种输入状态下都能呼出。
 
+### 战斗演示（A 档）
+
+- 按 `G`：自动从当前组挑出最多 24 条动作动画（attack / skill / combo / dash / run / hurt / idle 关键字）循环播放；`F` 切换 0.5×/1×/1.5×/2×；再按 `G` 退出。
+- 每次切动画会自动重新取景（比手动 `Z` 更省事），HUD 第二行显示 `DEMO i/N 动画名 速度`。
+- 演示只改动画与相机，不改游戏状态；切换组或关闭面板即退出。
+
+### 网页/桌面版分层皮肤
+
+1. 解包后执行：`python gallery_core\build_combo_skins.py` → `python gallery_core\patch_index_combo.py`；
+2. 重新打开网页/桌面版即可看到完整造型（`gallery.combo` 皮肤 = `default` + `_fullskin/_origin` + 各类选中项）；
+3. 校验：`node gallery_core\check_combo.js`（应输出 `combo skins ok: 75 fail: 0`）。
+4. 已知差异：网页/桌面版没有游戏的光照与后处理，个别发丝/布料在极端动作下会出现细条状拉伸（游戏内插件渲染正常），属表现层差异。
+
 ## 2.1 声音与缩放
 
 - 动画播放时，骨骼自带的语音/音效事件会自动播放（游戏内 FMOD 事件表精确匹配，日志 `sound.play <cue>`）。

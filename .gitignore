@@ -21,3 +21,5 @@ tests/reports/*.png
 bepinex_gallery/tools/dll_surface.txt
 bepinex_gallery/tools/fmod_surface.txt
 tests/reports/*.png
+tools/_edge_profile/
+electron_app/

@@ -71,7 +71,16 @@ function disposePlayer() {
   }
 }
 
-function openItem(it) {
+function pickDefaultAnim(anims) {
+  const prefer = ["idle", "idle_birth", "normal_idle", "mix_normal", "run", "1", "aa"];
+  const list = anims || [];
+  for (const p of prefer) {
+    if (list.indexOf(p) >= 0) return p;
+  }
+  return list.length ? list[0] : undefined;
+}
+
+async function openItem(it) {
   state.item = it;
   state.frame = 0;
   viewerBody.innerHTML = "";
@@ -83,8 +92,11 @@ function openItem(it) {
     viewerBody.appendChild(host);
     showLoading(true);
     try {
+      const combo = it.spine.combo ? it.spine.combo : null;
       state.player = new spine.SpinePlayer(host, {
-        skeleton: it.spine.json,
+        skeleton: combo ? combo : it.spine.json,
+        skin: combo ? "gallery.combo" : undefined,
+        animation: pickDefaultAnim(it.spine.animations),
         atlasUrl: it.spine.atlas,
         animations: it.spine.animations,
         showControls: true,

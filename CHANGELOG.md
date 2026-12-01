@@ -1,5 +1,12 @@
 # 变更日志
 
+## 2026-12-01（迭代 5）
+
+- 战斗演示模式：`G` 开关，按 attack / skill / combo / dash / run / hurt / idle 关键字挑出最多 24 条动画循环演示（`F` 循环 0.5×/1×/1.5×/2×，`_refitAt` 每次切换自动重构相机并留 30% 余量），HUD 显示 `DEMO i/N 动画名 速度`；进入组会被自动退出。
+- 桌面/网页分层皮肤：新增 `gallery_core/build_combo_skins.py`，把每组的 `default` + `_fullskin/_origin` + 各分类选中项合并成 `gallery.combo` 皮肤副本（`skeleton.combo.json` + `skins.json`），网页播放器按 `skin: "gallery.combo"` 渲染——修掉了网页/桌面端「default 皮肤没有腿」的问题；`check_combo.js` 校验 75/75 通过。
+- 网页默认动画：`pickDefaultAnim()` 优先 `idle`/`idle_birth`/`normal_idle`/`mix_normal`/`run`，避免首帧是测试动画。
+- 新增无头验证工具 `gallery_core/cd_shot.js`（CDP：打开页面、点击卡片、截图）与 `bepinex_gallery/tools/desktop_test.ps1`（启动桌面版、按 DPI 缩放截图）。
+
 ## 2026-12-01（迭代 4）
 
 - 声音精确匹配：从 `data_assets_all.bundle` 的四个 `Fmod*Data` 资产提取「事件名 → FMOD 事件 GUID」表（373 条），插件订阅 `AnimationState.Event`，按骨骼事件自带的 `audio` 字段（如 `v074.wav`）归一化后调用 `RuntimeManager.PlayOneShot(GUID)`，语音/音效随动画自动播放，日志可查 `sound.play`。

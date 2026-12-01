@@ -174,6 +174,7 @@ namespace ThornSinGallery
                 try { if (GalleryAudio.Instance != null) GalleryAudio.Instance.Poll(); } catch (System.Exception e) { Diag("audio.poll.ERR", Ex(e)); }
             HandleKeys();
                 CheckLoad();
+                UpdateDemo();
                 if (_refitAt > 0 && Time.frameCount >= _refitAt)
                 {
                     _refitAt = 0;
@@ -227,6 +228,12 @@ namespace ThornSinGallery
         }
 
         private bool _soundProbeDone;
+        private bool _demoMode;
+        private readonly System.Collections.Generic.List<string> _demoSeq = new System.Collections.Generic.List<string>();
+        private int _demoIdx = -1;
+        private float _demoSpeed = 1f;
+        private float _demoUntil;
+        private string _demoLabel;
 
         private void OnTrackEvent(Spine.TrackEntry entry, Spine.Event ev)
         {
@@ -318,6 +325,8 @@ namespace ThornSinGallery
                 if (kb.digit8Key.wasPressedThisFrame) CycleSkinCat(8);
                 if (kb.digit9Key.wasPressedThisFrame) CycleSkinCat(9);
                 if (kb.xKey.wasPressedThisFrame) StopAnim();
+            if (kb.gKey.wasPressedThisFrame) ToggleDemo();
+            if (kb.fKey.wasPressedThisFrame && _demoMode) CycleDemoSpeed();
             if (kb.zKey.wasPressedThisFrame)
             {
                 _zoom = _zoom >= 3f ? 1f : (_zoom >= 2f ? 3f : (_zoom >= 1.5f ? 2f : (_zoom >= 1f ? 1.5f : 1f)));
@@ -474,6 +483,8 @@ namespace ThornSinGallery
         {
             var gev = UnityEngine.Event.current;
             if (gev != null && gev.type == UnityEngine.EventType.KeyDown && gev.keyCode == UnityEngine.KeyCode.F9) _show = !_show;
+            if (gev != null && gev.type == UnityEngine.EventType.KeyDown && gev.keyCode == UnityEngine.KeyCode.G && _show) ToggleDemo();
+            if (gev != null && gev.type == UnityEngine.EventType.KeyDown && gev.keyCode == UnityEngine.KeyCode.F && _show && _demoMode) CycleDemoSpeed();
             if (!_show)
             {
                 if (GUI.Button(new Rect(8f, 8f, 150f, 26f), "Gallery (F9)")) _show = true;
@@ -525,6 +536,13 @@ namespace ThornSinGallery
                 Paint(img, new Color(0.02f, 0.02f, 0.03f, 1f));
                 GUI.DrawTexture(img, _rt, ScaleMode.ScaleToFit);
                 GUI.Label(new Rect(img.x + 10f, img.y + 6f, img.width - 20f, 22f), _currentTitle + (_playing != null ? "  |  " + _playing : ""));
+                if (_demoMode)
+                {
+                    var oldd = GUI.color;
+                    GUI.color = new Color(0.9f, 1f, 0.6f, 1f);
+                    GUI.Label(new Rect(img.x + 10f, img.y + 28f, img.width - 20f, 22f), "DEMO " + (_demoIdx + 1) + "/" + _demoSeq.Count + "  " + (_demoLabel ?? "-") + "  " + _demoSpeed.ToString("0.0") + "x   | G:exit  F:speed");
+                    GUI.color = oldd;
+                }
             }
 
             Paint(new Rect(0, 0, _leftW, _vh), new Color(0.05f, 0.06f, 0.09f, 0.98f));
@@ -692,6 +710,7 @@ namespace ThornSinGallery
 
         private void LoadGroup(int gi)
         {
+            _demoMode = false;
             if (_hasPending) return;
             ReleaseCurrent();
             _loading = true;
@@ -924,7 +943,7 @@ namespace ThornSinGallery
         {
             if (_cam == null || _sa == null) return;
             var pos = new Vector3(0f, 3000f, -10f);
-            float size = _baseSize / Mathf.Max(1f, _zoom);
+            float size = _baseSize * (_demoMode ? 1.3f : 1f) / Mathf.Max(1f, _zoom);
             try
             {
                 var mr = _spineGo != null ? _spineGo.GetComponent<MeshRenderer>() : null;
@@ -979,6 +998,78 @@ namespace ThornSinGallery
             _skinFocus = null;
             _playing = null;
             _currentSkin = null;
+        }
+
+        private void ToggleDemo()
+        {
+            if (_sa == null || _animNames == null || _animNames.Count == 0) return;
+            _demoMode = !_demoMode;
+            if (_demoMode)
+            {
+                BuildDemoSeq();
+                _demoIdx = -1;
+                DemoNext();
+                _log.LogInfo("demo on, seq=" + _demoSeq.Count);
+            }
+            else
+            {
+                if (_sa != null) _sa.timeScale = 1f;
+                PlayAnim(PickDefaultAnim());
+                _log.LogInfo("demo off");
+            }
+        }
+
+        private void BuildDemoSeq()
+        {
+            _demoSeq.Clear();
+            string[] keys = { "attack", "skill", "combo", "dash", "run", "hit", "hurt", "idle" };
+            for (int k = 0; k < keys.Length; k++)
+            {
+                for (int i = 0; i < _animNames.Count && _demoSeq.Count < 24; i++)
+                {
+                    string n = _animNames[i];
+                    if (n == null || n.StartsWith("test")) continue;
+                    if (n.ToLowerInvariant().Contains(keys[k]) && !_demoSeq.Contains(n)) _demoSeq.Add(n);
+                }
+            }
+            if (_demoSeq.Count == 0)
+            {
+                for (int i = 0; i < _animNames.Count && _demoSeq.Count < 12; i++) _demoSeq.Add(_animNames[i]);
+            }
+        }
+
+        private void DemoNext()
+        {
+            if (_sa == null || _demoSeq.Count == 0) return;
+            _demoIdx = (_demoIdx + 1) % _demoSeq.Count;
+            string a = _demoSeq[_demoIdx];
+            try
+            {
+                _sa.timeScale = _demoSpeed;
+                _sa.AnimationState.ClearTracks();
+                _sa.AnimationState.SetAnimation(0, a, false);
+                _playing = a;
+                _demoLabel = a;
+                float dur = 0.6f;
+                Spine.Animation anim = _sd != null ? _sd.FindAnimation(a) : null;
+                if (anim != null && anim.Duration > 0.05f) dur = anim.Duration;
+                _demoUntil = Time.time + dur / Mathf.Max(0.1f, _demoSpeed);
+                _refitAt = Time.frameCount + 2;
+            }
+            catch (System.Exception e) { Diag("demo.ERR", Ex(e)); }
+        }
+
+        private void UpdateDemo()
+        {
+            if (!_demoMode || _sa == null) return;
+            if (Time.time >= _demoUntil) DemoNext();
+        }
+
+        private void CycleDemoSpeed()
+        {
+            _demoSpeed = _demoSpeed >= 2f ? 0.5f : (_demoSpeed >= 1.5f ? 2f : (_demoSpeed >= 1f ? 1.5f : 1f));
+            if (_sa != null) _sa.timeScale = _demoSpeed;
+            Diag("demo.speed", _demoSpeed.ToString("0.0"));
         }
 
         private void PlayAnim(string a)
