@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -21,6 +21,7 @@
     <Compile Include="GalleryBehaviour.cs" />
     <Compile Include="GalleryData.cs" />
     <Compile Include="GalleryAudio.cs" />
+    <Compile Include="GallerySound.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -54,6 +55,10 @@
     </Reference>
     <Reference Include="UnityEngine.AudioModule">
       <HintPath>..\..\BepInEx\interop\UnityEngine.AudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="FMODUnity">
+      <HintPath>..\..\BepInEx\interop\FMODUnity.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.UnityWebRequestModule">

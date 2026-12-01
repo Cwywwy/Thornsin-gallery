@@ -21,7 +21,6 @@ namespace ThornSinGallery
     {
         private static readonly string[] CATS = { "CG", "Player", "Enemy", "Audio" };
         private const float ROW_H = 26f;
-        private const float PANEL_W = 320f;
         private static readonly bool TEST_AUTO_LOAD = System.Environment.GetEnvironmentVariable("GALLERY_AUTO_LOAD") == "1";
 
         private ManualLogSource _log;
@@ -49,6 +48,7 @@ namespace ThornSinGallery
         private string _playing;
         private float _zoom = 1f;
         private float _baseSize = 2f;
+        private float _leftW = 320f, _rightW = 420f;
 
         private AsyncOperationHandle<SkeletonDataAsset> _pending;
         private AsyncOperationHandle<SkeletonDataAsset> _current;
@@ -226,6 +226,58 @@ namespace ThornSinGallery
             }
         }
 
+        private bool _soundProbeDone;
+
+        private void OnTrackEvent(Spine.TrackEntry entry, Spine.Event ev)
+        {
+            try
+            {
+                if (ev == null) return;
+                var data = ev.Data;
+                if (data == null) return;
+                string audio = data.AudioPath;
+                if (string.IsNullOrEmpty(audio)) return;
+                string cue = audio.Replace(".wav", "").Replace(".WAV", "").Trim();
+                string name = NormalizeCue(cue);
+                if (!GallerySoundData.TryGetGuid(name, out int d1, out int d2, out int d3, out int d4))
+                {
+                    Diag("sound.miss", name);
+                    return;
+                }
+                var guid = new FMOD.GUID { Data1 = d1, Data2 = d2, Data3 = d3, Data4 = d4 };
+                if (!_soundProbeDone)
+                {
+                    _soundProbeDone = true;
+                    try
+                    {
+                        var inst = FMODUnity.RuntimeManager.CreateInstance(guid);
+                        bool valid = inst.isValid();
+                        FMOD.RESULT rs = inst.start();
+                        FMOD.Studio.PLAYBACK_STATE st;
+                        FMOD.RESULT rp = inst.getPlaybackState(out st);
+                        inst.release();
+                        Diag("sound.probe", "valid=" + valid + " start=" + rs + " state=" + st + " (" + rp + ")");
+                    }
+                    catch (System.Exception pex) { Diag("sound.probe.ERR", pex.GetType().Name + ":" + pex.Message); }
+                }
+                FMODUnity.RuntimeManager.PlayOneShot(guid, UnityEngine.Vector3.zero);
+                Diag("sound.play", name);
+            }
+            catch (System.Exception ex) { Diag("sound.ERR", ex.GetType().Name + ":" + ex.Message); }
+        }
+
+        private static string NormalizeCue(string s)
+        {
+            if (s == null || s.Length < 3) return s ?? string.Empty;
+            char c0 = char.ToLowerInvariant(s[0]);
+            if (c0 != 'v' || !char.IsDigit(s[1]) || !char.IsDigit(s[2])) return s;
+            int i = 1;
+            while (i < s.Length && char.IsDigit(s[i])) i++;
+            string num = s.Substring(1, i - 1).TrimStart('0');
+            if (num.Length == 0) num = "0";
+            return "v" + num + s.Substring(i);
+        }
+
         private void SetUiScale(float s)
         {
             _uiScale = Mathf.Clamp(s, 0.6f, 4f);
@@ -266,6 +318,11 @@ namespace ThornSinGallery
                 if (kb.digit8Key.wasPressedThisFrame) CycleSkinCat(8);
                 if (kb.digit9Key.wasPressedThisFrame) CycleSkinCat(9);
                 if (kb.xKey.wasPressedThisFrame) StopAnim();
+            if (kb.zKey.wasPressedThisFrame)
+            {
+                _zoom = _zoom >= 3f ? 1f : (_zoom >= 2f ? 3f : (_zoom >= 1.5f ? 2f : (_zoom >= 1f ? 1.5f : 1f)));
+                FitView();
+            }
             }
             if (kb.zKey.wasPressedThisFrame) FitView();
             if (kb.pageDownKey.wasPressedThisFrame) _groupPage++;
@@ -440,6 +497,9 @@ namespace ThornSinGallery
             }
             _vw = _guiW / _uiScale;
             _vh = _guiH / _uiScale;
+            float side = Mathf.Clamp(_vw * 0.185f, 240f, 460f);
+            _leftW = side;
+            _rightW = side;
             GUI.matrix = Matrix4x4.Scale(new Vector3(_uiScale, _uiScale, 1f));
             if (!_stylesReady)
             {
@@ -455,20 +515,21 @@ namespace ThornSinGallery
             }
             if (_rt != null && _sa != null)
             {
-                float boxW = _vw - 2 * PANEL_W - 24f;
-                float boxH = _vh - 60f;
+                float x0 = _leftW, x1 = _vw - _rightW;
+                float boxW = Mathf.Max(120f, x1 - x0 - 20f);
+                float boxH = Mathf.Max(120f, _vh - 96f);
                 float vw = boxW, vh = boxW / _rtAsp;
                 if (vh > boxH) { vh = boxH; vw = boxH * _rtAsp; }
                 vw = Mathf.Max(64f, vw); vh = Mathf.Max(64f, vh);
-                var img = new Rect(PANEL_W + (boxW - vw) / 2f + 12f, 30f + (boxH - vh) / 2f, vw, vh);
+                var img = new Rect(x0 + 10f + (boxW - vw) / 2f, 48f + (boxH - vh) / 2f, vw, vh);
                 Paint(img, new Color(0.02f, 0.02f, 0.03f, 1f));
                 GUI.DrawTexture(img, _rt, ScaleMode.ScaleToFit);
                 GUI.Label(new Rect(img.x + 10f, img.y + 6f, img.width - 20f, 22f), _currentTitle + (_playing != null ? "  |  " + _playing : ""));
             }
 
-            Paint(new Rect(0, 0, PANEL_W, _vh), new Color(0.05f, 0.06f, 0.09f, 0.98f));
-            GUI.Label(new Rect(8, 6, PANEL_W - 40, 22), "ThornSin Gallery");
-            if (GUI.Button(new Rect(PANEL_W - 30, 6, 22, 22), "x")) { _show = false; return; }
+            Paint(new Rect(0, 0, _leftW, _vh), new Color(0.05f, 0.06f, 0.09f, 0.98f));
+            GUI.Label(new Rect(8, 6, _leftW - 40, 22), "ThornSin Gallery");
+            if (GUI.Button(new Rect(_leftW - 30, 6, 22, 22), "x")) { _show = false; return; }
 
             for (int k = 0; k < CATS.Length; k++)
             {
@@ -494,7 +555,7 @@ namespace ThornSinGallery
         {
             if (GalleryAudio.Instance == null)
             {
-                GUI.Label(new Rect(8, 90, PANEL_W - 16, 22), "audio not ready");
+                GUI.Label(new Rect(8, 90, _leftW - 16, 22), "audio not ready");
                 return;
             }
             string[] kinds = { "Music", "Voice", "SFX" };
@@ -517,7 +578,7 @@ namespace ThornSinGallery
             for (int i = start; i < end; i++)
             {
                 string label = ShortAudioName(files[i]);
-                var r = new Rect(8, 92 + (i - start) * ROW_H, PANEL_W - 16, ROW_H - 2);
+                var r = new Rect(8, 92 + (i - start) * ROW_H, _leftW - 16, ROW_H - 2);
                 if (GUI.Button(r, label))
                 {
                     if (_audioKind == 0) GalleryAudio.Instance.PlayMusic(files[i]);
@@ -527,9 +588,9 @@ namespace ThornSinGallery
             float py = _vh - 34f;
             if (GUI.Button(new Rect(8, py, 90, 24), "Prev")) _audioPage--;
             GUI.Label(new Rect(104, py + 2, 110, 24), (_audioPage + 1) + "/" + pages);
-            if (GUI.Button(new Rect(PANEL_W - 98, py, 90, 24), "Next")) _audioPage++;
+            if (GUI.Button(new Rect(_leftW - 98, py, 90, 24), "Next")) _audioPage++;
             string now = GalleryAudio.Instance.CurrentMusic;
-            GUI.Label(new Rect(8, py - 26, PANEL_W - 16, 22), "now: " + (now == "" ? "-" : ShortAudioName(now)));
+            GUI.Label(new Rect(8, py - 26, _leftW - 16, 22), "now: " + (now == "" ? "-" : ShortAudioName(now)));
         }
 
         private static string ShortAudioName(string path)
@@ -563,7 +624,7 @@ namespace ThornSinGallery
                 string full = GalleryData.NAMES[gi];
                 int slash = full.IndexOf('/');
                 string name = slash >= 0 ? full.Substring(slash + 1) : full;
-                var r = new Rect(8, 60 + (i - start) * ROW_H, PANEL_W - 16, ROW_H - 2);
+                var r = new Rect(8, 60 + (i - start) * ROW_H, _leftW - 16, ROW_H - 2);
                 var old = GUI.color;
                 if (_sel[_cat] == gi) GUI.color = new Color(1f, 1f, 0.45f, 1f);
                 if (GUI.Button(r, name))
@@ -576,15 +637,15 @@ namespace ThornSinGallery
             float py = _vh - 34f;
             if (GUI.Button(new Rect(8, py, 90, 24), "Prev")) { _groupPage--; }
             GUI.Label(new Rect(104, py + 2, 110, 24), (_groupPage + 1) + "/" + pages);
-            if (GUI.Button(new Rect(PANEL_W - 98, py, 90, 24), "Next")) { _groupPage++; }
+            if (GUI.Button(new Rect(_leftW - 98, py, 90, 24), "Next")) { _groupPage++; }
             _groupPage = Mathf.Clamp(_groupPage, 0, pages - 1);
         }
 
         private void DrawAnimPanel()
         {
-            float x = _vw - PANEL_W;
-            Paint(new Rect(x, 0, PANEL_W, _vh), new Color(0.05f, 0.06f, 0.09f, 0.98f));
-            GUI.Label(new Rect(x + 8, 6, PANEL_W - 16, 22), "zoom " + _zoom.ToString("0.00"));
+            float x = _vw - _rightW;
+            Paint(new Rect(x, 0, _rightW, _vh), new Color(0.05f, 0.06f, 0.09f, 0.98f));
+            GUI.Label(new Rect(x + 8, 6, _rightW - 16, 22), "zoom " + _zoom.ToString("0.00"));
             float animTop = 32f;
             float animH = _vh * 0.48f - 40f;
             int animRows = Mathf.Max(3, (int)(animH / ROW_H));
@@ -595,7 +656,7 @@ namespace ThornSinGallery
             for (int i = aStart; i < aEnd; i++)
             {
                 string a = _animNames[i];
-                var r = new Rect(x + 8, animTop + (i - aStart) * ROW_H, PANEL_W - 16, ROW_H - 2);
+                var r = new Rect(x + 8, animTop + (i - aStart) * ROW_H, _rightW - 16, ROW_H - 2);
                 var old = GUI.color;
                 if (_playing == a) GUI.color = new Color(1f, 1f, 0.45f, 1f);
                 if (GUI.Button(r, a)) PlayAnim(a);
@@ -604,10 +665,10 @@ namespace ThornSinGallery
             float apy = animTop + animRows * ROW_H + 2f;
             if (GUI.Button(new Rect(x + 8, apy, 90, 24), "<")) { _animPage--; }
             GUI.Label(new Rect(x + 104, apy + 2, 110, 24), (_animPage + 1) + "/" + animPages);
-            if (GUI.Button(new Rect(x + PANEL_W - 98, apy, 90, 24), ">")) { _animPage++; }
+            if (GUI.Button(new Rect(x + _rightW - 98, apy, 90, 24), ">")) { _animPage++; }
 
             float skinTop = apy + 34f;
-            GUI.Label(new Rect(x + 8, skinTop, PANEL_W - 16, 22), "skins (click = next)");
+            GUI.Label(new Rect(x + 8, skinTop, _rightW - 16, 22), "skins (click = next)");
             skinTop += 24f;
             int catRows = Mathf.Max(2, (int)((_vh - skinTop - 96f) / ROW_H));
             int cCount = Mathf.Min(_skinCatOrder.Count, catRows);
@@ -616,14 +677,14 @@ namespace ThornSinGallery
                 string cat = _skinCatOrder[i];
                 string pick;
                 _skinPick.TryGetValue(cat, out pick);
-                var r = new Rect(x + 8, skinTop + i * ROW_H, PANEL_W - 16, ROW_H - 2);
+                var r = new Rect(x + 8, skinTop + i * ROW_H, _rightW - 16, ROW_H - 2);
                 var old = GUI.color;
                 if (_skinFocus == cat) GUI.color = new Color(1f, 1f, 0.45f, 1f);
                 if (GUI.Button(r, cat + ": " + (pick == null ? "-" : pick))) StepSkinCat(cat, 1);
                 GUI.color = old;
             }
             if (GUI.Button(new Rect(x + 8, _vh - 34f, 150, 24), "stop")) StopAnim();
-            if (GUI.Button(new Rect(x + PANEL_W - 158, _vh - 34f, 150, 24), "fit")) FitView();
+            if (GUI.Button(new Rect(x + _rightW - 158, _vh - 34f, 150, 24), "fit")) FitView();
         }
 
         private string _currentSkin;
@@ -710,9 +771,28 @@ namespace ThornSinGallery
                 int tgi = (_loadGidx >= 0 && _loadGidx < GalleryData.Count) ? _loadGidx : 0;
                 _currentTitle = GalleryData.NAMES[tgi];
                 _animPage = 0;
+                try
+                {
+                    _sa.AnimationState.Event = Il2CppInterop.Runtime.DelegateSupport.ConvertDelegate<Spine.AnimationState.TrackEntryEventDelegate>(new System.Action<Spine.TrackEntry, Spine.Event>(OnTrackEvent));
+                    Diag("sound.hook", "ok");
+                }
+                catch (System.Exception exHook) { Diag("sound.hook.ERR", exHook.GetType().Name + ":" + exHook.Message); }
+
                 if (_animNames.Count > 0)
                 {
                     string pickAnim = _skinNames.Contains("_fullskin/_origin") ? PickDefaultAnim() : _animNames[0];
+                    try
+                    {
+                        string want = System.Environment.GetEnvironmentVariable("GALLERY_ANIM");
+                        if (!string.IsNullOrEmpty(want))
+                        {
+                            for (int wi = 0; wi < _animNames.Count; wi++)
+                            {
+                                if (_animNames[wi] == want) { pickAnim = want; break; }
+                            }
+                        }
+                    }
+                    catch { }
                     PlayAnim(pickAnim);
                     _refitAt = Time.frameCount + 3;
                 }
@@ -844,7 +924,7 @@ namespace ThornSinGallery
         {
             if (_cam == null || _sa == null) return;
             var pos = new Vector3(0f, 3000f, -10f);
-            float size = _baseSize;
+            float size = _baseSize / Mathf.Max(1f, _zoom);
             try
             {
                 var mr = _spineGo != null ? _spineGo.GetComponent<MeshRenderer>() : null;

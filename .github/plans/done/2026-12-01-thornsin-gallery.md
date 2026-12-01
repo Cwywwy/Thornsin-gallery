@@ -159,3 +159,9 @@ Core 稳定、Modules 可独立启停：卸载 web_gallery 不影响插件，反
 - 待办：游戏内/网页画廊音频接入（FMOD 或 wav 提取）；独立外部画廊 exe（Electron/Tauri）。
 - 迭代 3（2026-12-01 晚）：游戏内声音（FMOD bank → vgmstream 提取 → winmm waveOut 播放，Audio 页签）；外部独立版改为 .NET 6 + WebView2 自包含 exe（Electron 运行时下载失败）；提交 2463110 并推送 main。
 - 迭代 3 合规：仓库仅保留技术代码；截图与反编译产物移出并重写历史；新增 LICENSE 与 docs/getting-started.md；main 重写为 a8352e0 并 force-push。
+
+## 10. 后续迭代记录（2026-12-01）
+
+- 迭代 2：分层皮肤（类别叠加）、界面尺寸/居中/字号修复、`GALLERY_UI_SCALE`、F9 IMGUI 键盘通道。
+- 迭代 3：仓库版权合规（只同步技术部分、历史重写）、新手文档、游戏内音频（waveOut 播放 wav，Audio 页签）、桌面版 WebView2 宿主（自包含 exe）。
+- 迭代 4：声音事件精确匹配（FMOD 事件 GUID 表 + `AnimationState.Event`）、左右侧栏等宽并居中渲染、`Z` 缩放循环。

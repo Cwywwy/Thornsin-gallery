@@ -1,5 +1,11 @@
 # 变更日志
 
+## 2026-12-01（迭代 4）
+
+- 声音精确匹配：从 `data_assets_all.bundle` 的四个 `Fmod*Data` 资产提取「事件名 → FMOD 事件 GUID」表（373 条），插件订阅 `AnimationState.Event`，按骨骼事件自带的 `audio` 字段（如 `v074.wav`）归一化后调用 `RuntimeManager.PlayOneShot(GUID)`，语音/音效随动画自动播放，日志可查 `sound.play`。
+- 界面布局重做：左右侧栏等宽（屏宽 18.5%），渲染窗口在剩余区域按真实宽高比居中；`Z` 循环缩放取景（1/1.5/2/3 倍）。
+- 新增 `GallerySound.cs`（生成物，勿手改）与 `tools/extract_fmoddata.py`；`GALLERY_ANIM` 环境变量可按名指定动画，便于测试。
+
 ## 2026-12-01（迭代 3）
 
 - 仓库合规调整（版权）：只同步技术代码——新增 LICENSE（MIT + 素材声明）与 docs/getting-started.md（新手完整流程）；游戏截图、反编译导出（dll_surface.txt）移出版本控制并重写历史（main 已 force-push），新增 .gitignore 规则避免再次误提交。

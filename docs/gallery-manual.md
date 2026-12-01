@@ -36,6 +36,13 @@
 - 音频需要先把 FMOD bank 解成 WAV（见 README「声音（可选）」），默认目录 `tools\audio_out\{mus,sfx,voc}`，可用 `GALLERY_AUDIO_DIR` 覆盖。
 - 说明：面板隐藏时左上角保留 `Gallery (F9)` 按钮；`F9` 同时走 Input System 与 IMGUI 两个通道，保证在各种输入状态下都能呼出。
 
+## 2.1 声音与缩放
+
+- 动画播放时，骨骼自带的语音/音效事件会自动播放（游戏内 FMOD 事件表精确匹配，日志 `sound.play <cue>`）。
+- 静音/停止背景音乐：`M` 静音、`K` 停止（`Audio` 页签里也可试听音乐/语音/音效）。
+- 画面缩放：`Z` 循环 1×/1.5×/2×/3×；界面整体缩放：`-` / `=` 或环境变量 `GALLERY_UI_SCALE`。
+- 调试：`GALLERY_ONLY=<索引>` 单组加载、`GALLERY_ANIM=<动画名>` 指定动画、`GALLERY_TAB=3` 直接打开音频页。
+
 ## 3. 独立网页画廊
 
 ```powershell
