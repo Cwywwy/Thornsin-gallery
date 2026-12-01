@@ -35,3 +35,11 @@
 - Phase 1：UnityPy 1.25.4 解包 cg / characterres_player / characterres_enemy 三个 bundle（693/493/3825 对象）；生成 `web_gallery/data/index.json` 130 项（Spine 76 组 + 静态帧组 3 + 单图 51）；网页画廊接入 spine-player 4.2.120（与游戏 4.2.20 数据兼容），76 组批量解析全通过、无头浏览器渲染 SUCCESS。
 - Phase 2：完成游戏内画廊插件（BepInEx 6 IL2CPP，C# net6.0）：catalog 二进制键表解析 + 76 组 SkeletonDataAsset 键重映射；SkeletonAnimation + RenderTexture 渲染；三栏 OnGUI 界面（分类/组/动画/皮肤）；F9 与鼠标交互；`GALLERY_TEST_ALL` 全量自检 76/76 通过。
 - Phase 3：存档零影响与卸载回滚测试通过；补齐 README、使用手册、验收报告与截图；计划书归档。
+
+## 2026-12-01（第 6 轮：布局修复 + 桌面端查看器面板）
+
+- 游戏内：viewer 取景改按 mesh bounds（修复 `_baseSize` 被骨架像素宽度污染导致的 2785 倍缩放、画面极小）；RT 宽高比与皮肤切换解耦；缩放 `-`/`=` 可调并持久化到 `ui-scale.txt`；演示固定 16:9；cue 过短或含逗号时丢弃（修掉 `h -> attackSoundEnemy.wav` 误匹配）。
+- 合成皮肤补 `skin-base`（眼/脸附件所在皮肤），修部分 CG 无五官。
+- 网页/桌面端：查看器新增右侧面板（动画列表直接切换、皮肤分类下拉）；`/api/combo` 生成分类组合皮肤文件；默认动画按分类选择（CG/敌组取首段，玩家组取 idle）。
+- 已知：桌面端分类下拉暂为只读（切换仍在修）。
+

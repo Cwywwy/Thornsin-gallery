@@ -60,3 +60,21 @@ h1::before { content: "🌹 "; }
 #loading { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: #000c;
   color: var(--text); padding: 8px 18px; border-radius: 20px; font-size: 14px; z-index: 200; }
 .hidden { display: none !important; }
+
+/* --- 查看器：模型 + 侧栏（动画/分类皮肤） --- */
+#viewer-body { align-items: stretch; justify-content: stretch; }
+.viewer-body-row { position: relative; flex: 1; min-height: 0; padding: 10px; }
+#spine-host { position: absolute; left: 10px; top: 10px; right: 10px; bottom: 10px; border-radius: 6px; overflow: hidden; }
+#skin-panel { position: absolute; right: 18px; top: 18px; width: 300px; max-height: calc(100% - 36px);
+  display: flex; flex-direction: column; gap: 6px; overflow-y: auto; opacity: .96;
+  background: #121019; border: 1px solid #2a2538; border-radius: 8px; padding: 10px; z-index: 5; }
+.panel-title { font-size: 13px; color: var(--accent); margin: 4px 0 2px; letter-spacing: .02em; }
+.panel-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; max-height: 46%; overflow-y: auto; }
+.panel-item { text-align: left; background: var(--panel2); color: var(--text); border: 1px solid #2f2a40;
+  border-radius: 5px; padding: 6px 9px; font-size: 13px; cursor: pointer; }
+.panel-item:hover { border-color: var(--accent); }
+.panel-item.on { border-color: var(--accent); background: #2c2440; color: #ffe78a; }
+.skin-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dim); }
+.skin-row span { flex: 0 0 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skin-row select { flex: 1; background: #1b1726; color: var(--text); border: 1px solid #332d47;
+  border-radius: 5px; padding: 4px 6px; font-size: 12.5px; }

@@ -320,6 +320,12 @@ namespace ThornSinGallery
 
         private void SetUiScale(float s)
         {
+            try
+            {
+                string p2 = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(typeof(GalleryBehaviour).Assembly.Location), "ui-scale.txt");
+                System.IO.File.WriteAllText(p2, Mathf.Clamp(s, 0.6f, 4f).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
+            }
+            catch { }
             _uiScale = Mathf.Clamp(s, 0.6f, 4f);
             Diag("ui.scale", _uiScale.ToString("0.00"));
         }
@@ -552,12 +558,17 @@ namespace ThornSinGallery
                 _guiW = Screen.width;
                 _guiH = Screen.height;
                 float dpiF = Screen.dpi > 60f ? Screen.dpi / 96f : 1f;
-                if (dpiF > 1.2f && Screen.width >= 2560)
+                _uiScale = 0f;
+                try
                 {
-                    _guiW = Screen.width / dpiF;
-                    _guiH = Screen.height / dpiF;
+                    string savedPath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(typeof(GalleryBehaviour).Assembly.Location), "ui-scale.txt");
+                    if (System.IO.File.Exists(savedPath))
+                    {
+                        float sv;
+                        if (float.TryParse(System.IO.File.ReadAllText(savedPath).Trim(), out sv) && sv >= 0.6f && sv <= 4f) _uiScale = sv;
+                    }
                 }
-                _uiScale = Mathf.Max(1f, _guiW / 1600f);
+                catch { }
                 try
                 {
                     string envs = System.Environment.GetEnvironmentVariable("GALLERY_UI_SCALE");
@@ -565,14 +576,12 @@ namespace ThornSinGallery
                     if (!string.IsNullOrEmpty(envs) && float.TryParse(envs, out sc) && sc >= 0.6f && sc <= 4f) _uiScale = sc;
                 }
                 catch { }
-                Diag("gui.size", _guiW.ToString("0") + "x" + _guiH.ToString("0") + " scale=" + _uiScale.ToString("0.00"));
-                try
+                if (_uiScale <= 0f)
                 {
-                    var cam0 = UnityEngine.Camera.main;
-                    Diag("probe", "screen=" + Screen.width + "x" + Screen.height + " dpi=" + Screen.dpi + " cam=" + (cam0 != null ? cam0.pixelWidth + "x" + cam0.pixelHeight : "-") + " sys=" + UnityEngine.Display.main.systemWidth + "x" + UnityEngine.Display.main.systemHeight + " safe=" + Screen.safeArea.width + "x" + Screen.safeArea.height);
+                    if (dpiF > 1.5f) _uiScale = Mathf.Max(1f, _guiW / dpiF / 1600f);
+                    else _uiScale = Mathf.Max(1f, _guiW / 1600f);
                 }
-                catch { }
-
+                Diag("gui.size", _guiW.ToString("0") + "x" + _guiH.ToString("0") + " scale=" + _uiScale.ToString("0.00"));
             }
             _vw = _guiW / _uiScale;
             _vh = _guiH / _uiScale;

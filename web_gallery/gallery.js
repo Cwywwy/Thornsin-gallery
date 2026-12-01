@@ -71,13 +71,16 @@ function disposePlayer() {
   }
 }
 
-function pickDefaultAnim(anims) {
-  const prefer = ["idle", "idle_birth", "normal_idle", "mix_normal", "run", "1", "aa"];
+function pickDefaultAnim(anims, category) {
   const list = anims || [];
+  if (!list.length) return undefined;
+  const cgLike = category === "spine_cg" || category === "spine_enemy";
+  if (cgLike) return list[0];
+  const prefer = ["idle", "idle_birth", "normal_idle", "mix_normal", "run", "1", "aa"];
   for (const p of prefer) {
     if (list.indexOf(p) >= 0) return p;
   }
-  return list.length ? list[0] : undefined;
+  return list[0];
 }
 
 async function openItem(it) {
@@ -87,37 +90,183 @@ async function openItem(it) {
   disposePlayer();
   $("viewer-title").textContent = it.title;
   if (it.kind === "spine") {
-    const host = document.createElement("div");
-    host.id = "spine-host";
-    viewerBody.appendChild(host);
-    showLoading(true);
-    try {
-      const combo = it.spine.combo ? it.spine.combo : null;
-      state.player = new spine.SpinePlayer(host, {
-        skeleton: combo ? combo : it.spine.json,
-        skin: combo ? "gallery.combo" : undefined,
-        animation: pickDefaultAnim(it.spine.animations),
-        atlasUrl: it.spine.atlas,
-        animations: it.spine.animations,
-        showControls: true,
-        alpha: true,
-        backgroundColor: "#1c1c22",
-        success: () => showLoading(false),
-        error: (player, msg) => {
-          showLoading(false);
-          viewerBody.innerHTML = `<div class="error">Spine 加载失败：${esc(msg)}</div>`;
-        },
-      });
-    } catch (e) {
-      showLoading(false);
-      viewerBody.innerHTML = `<div class="error">Spine 初始化失败：${esc(e.message)}</div>`;
-    }
+    await openSpine(it, pickDefaultAnim(it.spine.animations, it.category));
   } else {
     showImage();
   }
   viewer.classList.remove("hidden");
   updatePos();
 }
+
+function skinIndex(skins, name) {
+  if (Array.isArray(skins)) return skins.find((s) => s && s.name === name) || null;
+  return skins && skins[name] ? { name, attachments: skins[name].attachments || skins[name] } : null;
+}
+
+function buildComboSkeleton(base, meta, picks) {
+  const out = JSON.parse(JSON.stringify(base));
+  const skins = out.skins;
+  const combo = { name: "gallery.combo", attachments: {} };
+  const add = (n) => {
+    const s = skinIndex(skins, n);
+    if (!s) return;
+    const att = s.attachments || {};
+    for (const slot of Object.keys(att)) {
+      combo.attachments[slot] = combo.attachments[slot] || {};
+      Object.assign(combo.attachments[slot], att[slot]);
+    }
+  };
+  add("default");
+  add("skin-base");
+  add("_fullskin/_origin");
+  for (const cat of meta.categories || []) {
+    const pick = picks[cat.name];
+    if (pick) add(cat.name + "/" + pick);
+  }
+  if (Array.isArray(skins)) skins.push(combo);
+  else {
+    if (!skins["gallery.combo"]) skins["gallery.combo"] = { attachments: {} };
+    skins["gallery.combo"].attachments = combo.attachments;
+  }
+  return out;
+}
+
+async function openSpine(it, animName) {
+  state.metaCache = state.metaCache || {};
+  let meta = state.metaCache[it.id] || null;
+  if (!meta && it.spine.skins_meta) {
+    try {
+      meta = await fetch(it.spine.skins_meta).then((r) => r.json());
+      state.metaCache[it.id] = meta;
+    } catch (e) { meta = null; }
+  }
+  if (meta && state.skelBaseId !== it.id) {
+    state.skelBaseId = it.id;
+    state.picks = {};
+    for (const cat of meta.categories || []) if (cat.pick) state.picks[cat.name] = cat.pick;
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "viewer-body-row";
+  const host = document.createElement("div");
+  host.id = "spine-host";
+  const panel = document.createElement("div");
+  panel.id = "skin-panel";
+  wrap.appendChild(host);
+  wrap.appendChild(panel);
+  viewerBody.innerHTML = "";
+  viewerBody.appendChild(wrap);
+  showLoading(true);
+  disposePlayer();
+  state.anim = animName;
+  let skelUrl = it.spine.combo || it.spine.json;
+  let blobUrl = null;
+  try {
+    if (meta) {
+      const picks = meta.categories
+        .filter((c) => state.picks && state.picks[c.name])
+        .map((c) => c.name + ":" + state.picks[c.name])
+        .join(",");
+      const q = `/api/combo?id=${encodeURIComponent(it.id)}&p=${encodeURIComponent(picks)}`;
+      const merged = await fetch(q).then((r) => r.json());
+      if (merged && merged.url) skelUrl = it.spine.combo || merged.url;
+    }
+    state.player = new spine.SpinePlayer(host, {
+      skeleton: skelUrl,
+      skin: meta ? "gallery.combo" : undefined,
+      animation: animName,
+      atlasUrl: it.spine.atlas,
+      animations: it.spine.animations,
+      showControls: false,
+      alpha: true,
+      backgroundColor: "#1c1c22",
+      success: (player) => { window.__p = player; showLoading(false); buildSidePanel(it, panel, meta); },
+      error: (player, msg) => {
+        showLoading(false);
+        host.innerHTML = `<div class="error">Spine 加载失败：${esc(msg)}</div>`;
+      },
+    });
+  } catch (e) {
+    showLoading(false);
+    host.innerHTML = `<div class="error">Spine 初始化失败：${esc(e.message)}</div>`;
+  }
+}
+
+function applyComboSkin(player, meta, picks) {
+  const sk = player.skeleton;
+  if (!sk || !sk.data) return;
+  const data = sk.data;
+  const combo = new spine.Skin("gallery.combo");
+  const add = (n) => { try { const s = data.findSkin(n); if (s) combo.addSkin(s); } catch (e) {} };
+  add("default");
+  add("skin-base");
+  add("_fullskin/_origin");
+  for (const cat of meta.categories || []) {
+    const pick = picks[cat.name];
+    if (pick) add(cat.name + "/" + pick);
+  }
+  sk.setSkin(combo);
+  sk.setSlotsToSetupPose();
+}
+
+function setAnim(name) {
+  state.anim = name;
+  const pl = state.player;
+  if (pl && pl.animationState) {
+    try { pl.animationState.setAnimation(0, name, true); return true; } catch (e) {}
+  }
+  return false;
+}
+
+function buildSidePanel(it, panel, meta) {
+  panel.innerHTML = "";
+  const animTitle = document.createElement("div");
+  animTitle.className = "panel-title";
+  animTitle.textContent = "动画";
+  panel.appendChild(animTitle);
+  const animBox = document.createElement("div");
+  animBox.className = "panel-list";
+  for (const a of it.spine.animations || []) {
+    const b = document.createElement("button");
+    b.className = "panel-item" + (a === state.anim ? " on" : "");
+    b.textContent = a;
+    b.addEventListener("click", () => { if (!setAnim(a)) openSpine(it, a); else markAnim(animBox, a); });
+    animBox.appendChild(b);
+  }
+  panel.appendChild(animBox);
+  if (!meta) return;
+  const skinTitle = document.createElement("div");
+  skinTitle.className = "panel-title";
+  skinTitle.textContent = "皮肤（按类别）";
+  panel.appendChild(skinTitle);
+  const skinBox = document.createElement("div");
+  skinBox.className = "panel-list";
+  for (const cat of meta.categories) {
+    const row = document.createElement("label");
+    row.className = "skin-row";
+    const name = document.createElement("span");
+    name.textContent = cat.name;
+    const sel = document.createElement("select");
+    sel.disabled = true;
+    sel.title = "分类切换待修复（当前显示合成后的默认搭配）";
+    for (const opt of cat.options || []) {
+      const o = document.createElement("option");
+      o.value = opt;
+      o.textContent = opt;
+      if (state.picks && state.picks[cat.name] === opt) o.selected = true;
+      sel.appendChild(o);
+    }
+    sel.addEventListener("change", () => {
+      state.picks = state.picks || {};
+      state.picks[cat.name] = sel.value;
+      openSpine(it, state.anim);
+    });
+    row.appendChild(name);
+    row.appendChild(sel);
+    skinBox.appendChild(row);
+  }
+  panel.appendChild(skinBox);
+}
+
 
 function showImage() {
   const it = state.item;
@@ -218,3 +367,7 @@ viewer.addEventListener("click", (e) => {
 });
 
 init();
+
+function markAnim(box, name) {
+  for (const el of box.children) el.classList.toggle("on", el.textContent === name);
+}
