@@ -12,3 +12,8 @@ bepinex_gallery/bin/
 bepinex_gallery/obj/
 *.log
 tools/audio_out/
+dist/
+desktop_host/bin/
+desktop_host/obj/
+*.pyc
+__pycache__/

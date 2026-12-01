@@ -45,6 +45,25 @@ node .\web_gallery\server.js
 
 浏览器访问 <http://127.0.0.1:8080>。退出：`Ctrl+C`。
 
+## 3b. 桌面独立版（不启动游戏也能看）
+
+`dist\ThornSinGallery\ThornSinGallery.exe`（自包含单文件，无需安装 .NET）：
+
+- 双击 → 画廊页；想直接看声音库就用 `ThornSinGallery.exe audio`；
+- 声音库列表来自 `tools\audio_out`；没有音频时页面会提示先提取；
+- 首次启动会在 `%LOCALAPPDATA%\ThornSinGallery` 生成 WebView2 数据目录，删除即可重置。
+
+音频提取（一次性，vgmstream）：
+
+```powershell
+$vg = 'D:\111\game\ThornSin\ThornSinGallery\tools\downloads\toolbox_v1.0\ThornSin修改器工具箱_v1.0\tools\vgmstream\vgmstream-cli.exe'
+$ss = 'D:\111\game\ThornSin\ThornSin_Data\StreamingAssets'
+$out = 'D:\111\game\ThornSin\ThornSinGallery\tools\audio_out'
+& $vg -S 0 -o "$out\mus\?n.wav" "$ss\MUS.bank"
+& $vg -S 0 -o "$out\voc\?n.wav" "$ss\VOC.bank"
+& $vg -S 0 -o "$out\sfx\?n.wav" "$ss\SFX.bank"
+```
+
 ## 4. 卸载与回滚
 
 ### 只卸载画廊插件

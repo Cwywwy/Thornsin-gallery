@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ThornSin 声音库</title>
+  <style>
+    :root { --bg:#0b0d12; --panel:#141922; --line:#232b38; --text:#e8eaf0; --dim:#8d94a5; --accent:#8ecae6; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; height:100%; }
+    body { background:var(--bg); color:var(--text); font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; overflow-x:hidden; display:flex; flex-direction:column; }
+    header { padding:12px 18px 8px; border-bottom:1px solid var(--line); background:var(--panel); }
+    .row1 { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    h1 { font-size:17px; margin:0; font-weight:600; }
+    .row1 a { color:var(--accent); text-decoration:none; }
+    .tabs { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .tabs button { background:#1b2230; color:var(--text); border:1px solid var(--line); padding:6px 16px; border-radius:8px; cursor:pointer; font-size:13px; }
+    .tabs button.on { background:#233046; color:var(--accent); border-color:#35506e; }
+    main { flex:1; display:flex; gap:14px; padding:14px 18px; min-height:0; }
+    .list { flex:1 1 auto; min-width:0; border:1px solid var(--line); border-radius:10px; overflow:auto; background:var(--panel); }
+    .list div { padding:7px 12px; border-bottom:1px solid #1a212c; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .list div:hover { background:#1b2331; }
+    .list div.on { background:#233046; color:var(--accent); }
+    .side { flex:0 0 300px; border:1px solid var(--line); border-radius:10px; padding:14px; background:var(--panel); }
+    .side h2 { font-size:13px; margin:0 0 10px; color:var(--dim); font-weight:600; }
+    .now { font-size:15px; color:var(--accent); word-break:break-all; margin-bottom:12px; min-height:24px; }
+    audio { width:100%; }
+    .hint { color:var(--dim); font-size:12px; margin-top:10px; }
+    @media (max-width: 860px) { main { flex-direction:column; } .side { flex:0 0 auto; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="row1">
+    <h1>ThornSin 声音库</h1>
+    <a href="/index.html">← 返回画廊</a>
+  </div>
+  <div class="tabs">
+    <button data-kind="mus" class="on">音乐</button>
+    <button data-kind="voc">语音</button>
+    <button data-kind="sfx">音效</button>
+  </div>
+</header>
+<main>
+  <div id="list" class="list"></div>
+  <div class="side">
+    <h2>正在播放</h2>
+    <div id="now" class="now">-</div>
+    <audio id="player" controls></audio>
+    <div class="hint">列表来自 tools/audio_out；点击条目即播放，音乐默认循环。</div>
+  </div>
+</main>
+<script>
+  const listEl = document.getElementById('list');
+  const nowEl = document.getElementById('now');
+  const player = document.getElementById('player');
+  let kind = 'mus';
+  let files = [];
+
+  function shortName(n) {
+    let s = n.replace(/\.wav$/i, '');
+    s = s.replace(/^MUS_/, '').replace(/^SFX_/, '').replace(/^VOC_/, '');
+    s = s.replace(/_MAS_.*$/, '').replace(/_BPM.*$/, '').replace(/-00.*$/, '');
+    return s.length > 60 ? s.slice(0, 60) + '…' : s;
+  }
+
+  async function load(kindName) {
+    kind = kindName;
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
+    let data = [];
+    try {
+      data = await (await fetch('/api/audio?kind=' + kind)).json();
+    } catch (e) {
+      data = [];
+    }
+    files = data;
+    listEl.innerHTML = '';
+    for (const f of files) {
+      const row = document.createElement('div');
+      row.textContent = shortName(f);
+      row.title = f;
+      row.onclick = () => {
+        listEl.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
+        row.classList.add('on');
+        player.src = '/audio/' + kind + '/' + encodeURIComponent(f);
+        player.loop = kind === 'mus';
+        player.play();
+        nowEl.textContent = shortName(f);
+      };
+      listEl.appendChild(row);
+    }
+    if (!files.length) {
+      listEl.innerHTML = '<div>没有音频：请先按 README 提取到 tools/audio_out/' + kind + '</div>';
+    }
+  }
+
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => load(b.dataset.kind));
+  load('mus');
+</script>
+</body>
+</html>

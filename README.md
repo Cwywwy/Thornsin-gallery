@@ -88,6 +88,26 @@ node .\web_gallery\server.js
 & $py .\gallery_core\build_index.py
 ```
 
+## 桌面独立版（推荐用于不启动游戏时浏览）
+
+dist\ThornSinGallery\ThornSinGallery.exe 是自包含的 Windows 桌面应用（.NET 6 + WebView2 内嵌浏览器，无需安装运行时）：
+
+- 双击启动 → 画廊页（分类/搜索/CG 播放）；
+- 也可用参数直接打开声音库：ThornSinGallery.exe audio；
+- 首次运行创建用户数据目录（WebView2 配置），断网也能用（页面与数据都来自本地目录）。
+
+构建与打包：
+
+`powershell
+# 1) 重建 web 数据（可选，数据已随仓库生成脚本）
+node .\web_gallery\server.js   # 仅本地调试用；桌面版自带静态服务
+# 2) 发布自包含单文件
+.\tools\dotnet-sdk\dotnet.exe publish .\desktop_host\ThornSinGallery.Desktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist\ThornSinGallery
+# 3) 把 web_gallery 与 tools\audio_out 拷到 dist\ThornSinGallery 下（发布脚本已带）
+`
+
+声音页需要 	ools\audio_out\{mus,voc,sfx}（vgmstream 提取，见下节）；没有音频时列表会给出提示。
+
 ## 已知限制
 
 - 游戏使用新 Input System，IMGUI 鼠标点击在部分界面偶发不灵 → 以键盘操作为主；

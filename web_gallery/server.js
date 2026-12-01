@@ -13,6 +13,7 @@ const path = require('path');
 const { exec } = require('child_process');
 
 const ROOT = __dirname;
+const AUDIO = path.resolve(__dirname, '..', 'tools', 'audio_out');
 const PORT = Number(process.env.GALLERY_PORT) || 8080;
 const HOST = '127.0.0.1';
 
@@ -33,8 +34,37 @@ const MIME = {
 };
 
 const server = http.createServer((req, res) => {
-  let urlPath = decodeURIComponent(new URL(req.url, `http://${HOST}`).pathname);
+  const parsed = new URL(req.url, `http://${HOST}`);
+  let urlPath = decodeURIComponent(parsed.pathname);
   if (urlPath === '/') urlPath = '/index.html';
+
+  if (urlPath.startsWith('/api/audio')) {
+    const kind = parsed.searchParams.get('kind') || 'mus';
+    if (kind !== 'mus' && kind !== 'voc' && kind !== 'sfx') {
+      res.writeHead(400).end('bad kind');
+      return;
+    }
+    let files = [];
+    try {
+      files = fs.readdirSync(path.join(AUDIO, kind)).filter((f) => f.toLowerCase().endsWith('.wav')).sort();
+    } catch (e) {
+      files = [];
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(files));
+    return;
+  }
+  if (urlPath.startsWith('/audio/')) {
+    const file = path.resolve(AUDIO, urlPath.slice('/audio/'.length));
+    if (!file.startsWith(AUDIO) || !fs.existsSync(file)) {
+      res.writeHead(404).end('Not Found');
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'audio/wav' });
+    fs.createReadStream(file).pipe(res);
+    return;
+  }
+
   const filePath = path.normalize(path.join(ROOT, urlPath));
   if (!filePath.startsWith(ROOT + path.sep) && filePath !== path.join(ROOT, 'index.html')) {
     res.writeHead(403).end('Forbidden');
