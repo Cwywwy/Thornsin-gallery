@@ -108,6 +108,17 @@ node .\web_gallery\server.js   # 仅本地调试用；桌面版自带静态服�
 
 声音页需要 	ools\audio_out\{mus,voc,sfx}（vgmstream 提取，见下节）；没有音频时列表会给出提示。
 
+## 版权与仓库边界
+
+本仓库**只包含技术代码**：插件源码、解包/索引脚本、网页与桌面宿主、文档。
+不包含游戏本体、美术、模型、动画、音频，也不包含反编译产物（docs/references/、extract_tool/output/、web_gallery/data/、	ools/audio_out/、dist/ 全部被忽略）。
+使用者需凭合法持有的游戏自行提取素材，且**不得再分发**。详见 [LICENSE](LICENSE) 与 docs/getting-started.md 末尾的「版权与分发红线」。
+
+## 新手入门
+
+第一次接触这个项目，从 [docs/getting-started.md](docs/getting-started.md) 开始：
+安装 Python / Node / .NET 6 SDK → 准备 BepInEx → 解包提取 → 生成键表 → 构建插件 → （可选）网页与桌面版。
+
 ## 已知限制
 
 - 游戏使用新 Input System，IMGUI 鼠标点击在部分界面偶发不灵 → 以键盘操作为主；
