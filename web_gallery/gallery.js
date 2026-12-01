@@ -168,7 +168,7 @@ async function openSpine(it, animName) {
         .join(",");
       const q = `/api/combo?id=${encodeURIComponent(it.id)}&p=${encodeURIComponent(picks)}`;
       const merged = await fetch(q).then((r) => r.json());
-      if (merged && merged.url) skelUrl = it.spine.combo || merged.url;
+      if (merged && merged.url) skelUrl = merged.url;
     }
     state.player = new spine.SpinePlayer(host, {
       skeleton: skelUrl,
@@ -246,8 +246,6 @@ function buildSidePanel(it, panel, meta) {
     const name = document.createElement("span");
     name.textContent = cat.name;
     const sel = document.createElement("select");
-    sel.disabled = true;
-    sel.title = "分类切换待修复（当前显示合成后的默认搭配）";
     for (const opt of cat.options || []) {
       const o = document.createElement("option");
       o.value = opt;
