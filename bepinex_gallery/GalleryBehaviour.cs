@@ -58,6 +58,8 @@ namespace ThornSinGallery
         private float _guiW, _guiH;
         private float _vw, _vh;
         private float _uiScale = 1f;
+        private float _calRatio = 1f;
+        private bool _calDone;
         private bool _stylesReady;
 
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
@@ -69,6 +71,8 @@ namespace ThornSinGallery
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern bool GetClientRect(System.IntPtr hWnd, out WinRect rect);
         private bool _rtProbed;
+        private bool _rtAspFixed;
+        private float _camDbgNext;
         private bool _testMode;
         private int _testIdx;
         private int _testOk;
@@ -184,6 +188,17 @@ namespace ThornSinGallery
                 {
                     _rtProbed = true;
                     ProbeRT();
+                }
+                if (_cam != null && _sa != null && Time.realtimeSinceStartup > 6f && Time.realtimeSinceStartup > _camDbgNext)
+                {
+                    _camDbgNext = Time.realtimeSinceStartup + 3f;
+                    try
+                    {
+                        var mr = _spineGo.GetComponent<MeshRenderer>();
+                        string rtInfo = _rt != null ? ((_rt.IsCreated() ? "created" : "notcreated") + "/" + _rt.width + "x" + _rt.height) : "nort";
+                        Diag("camdbg", "pos=" + _cam.transform.position.ToString() + " size=" + _cam.orthographicSize.ToString("0.00") + " tt=" + (_cam.targetTexture != null) + " rt=" + rtInfo + " go=" + (_spineGo != null ? ((_spineGo.activeInHierarchy ? "active" : "inactive") + "@" + _spineGo.transform.position.ToString() + " L" + _spineGo.layer) : "-") + " mr=" + (mr != null ? ((mr.enabled ? "en" : "dis") + "/" + (mr.isVisible ? "vis" : "novis")) : "-"));
+                    }
+                    catch (System.Exception e) { Diag("camdbg.ERR", Ex(e)); }
                 }
                 if (_testMode)
                 {
@@ -491,12 +506,40 @@ namespace ThornSinGallery
                 if (GUI.Button(new Rect(8f, 8f, 150f, 26f), "Gallery (F9)")) _show = true;
                 return;
             }
+            if (!_calDone)
+            {
+                try
+                {
+                    var mm = UnityEngine.InputSystem.Mouse.current;
+                    var ev0 = UnityEngine.Event.current;
+                    if (mm != null && ev0 != null)
+                    {
+                        var sp = mm.position.ReadValue();
+                        if (sp.x > 8f && ev0.mousePosition.x > 8f)
+                        {
+                            float r0 = ev0.mousePosition.x / sp.x;
+                            if (r0 > 0.35f && r0 < 1.05f)
+                            {
+                                _calRatio = r0;
+                                _calDone = true;
+                                _guiW = 0f;
+                                Diag("cal.ratio", r0.ToString("0.000"));
+                            }
+                        }
+                    }
+                }
+                catch { }
+            }
             if (_guiW <= 0f)
             {
-                float dpif = Screen.dpi > 60f ? Screen.dpi / 96f : 1f;
-                if (dpif < 1f) dpif = 1f;
-                _guiW = Screen.width / dpif;
-                _guiH = Screen.height / dpif;
+                _guiW = Screen.width;
+                _guiH = Screen.height;
+                float dpiF = Screen.dpi > 60f ? Screen.dpi / 96f : 1f;
+                if (dpiF > 1.2f && Screen.width >= 2560)
+                {
+                    _guiW = Screen.width / dpiF;
+                    _guiH = Screen.height / dpiF;
+                }
                 _uiScale = Mathf.Max(1f, _guiW / 1600f);
                 try
                 {
@@ -506,10 +549,17 @@ namespace ThornSinGallery
                 }
                 catch { }
                 Diag("gui.size", _guiW.ToString("0") + "x" + _guiH.ToString("0") + " scale=" + _uiScale.ToString("0.00"));
+                try
+                {
+                    var cam0 = UnityEngine.Camera.main;
+                    Diag("probe", "screen=" + Screen.width + "x" + Screen.height + " dpi=" + Screen.dpi + " cam=" + (cam0 != null ? cam0.pixelWidth + "x" + cam0.pixelHeight : "-") + " sys=" + UnityEngine.Display.main.systemWidth + "x" + UnityEngine.Display.main.systemHeight + " safe=" + Screen.safeArea.width + "x" + Screen.safeArea.height);
+                }
+                catch { }
+
             }
             _vw = _guiW / _uiScale;
             _vh = _guiH / _uiScale;
-            float side = Mathf.Clamp(_vw * 0.185f, 240f, 460f);
+            float side = Mathf.Clamp(_vw * 0.14f, 220f, 360f);
             _leftW = side;
             _rightW = side;
             GUI.matrix = Matrix4x4.Scale(new Vector3(_uiScale, _uiScale, 1f));
@@ -816,7 +866,8 @@ namespace ThornSinGallery
                     PlayAnim(pickAnim);
                     _refitAt = Time.frameCount + 3;
                 }
-                if (_skinNames.Count > 0) ApplySkinSel();
+                bool hasFullSkin = _skinNames.Contains("_fullskin/_origin") || _skinNames.Contains("_fullskin/_nude");
+                if (hasFullSkin) ApplySkinSel();
                 _log.LogInfo("loaded ok, anims=" + _animNames.Count + " skins=" + _skinNames.Count);
                 try
                 {
@@ -936,7 +987,8 @@ namespace ThornSinGallery
             cam.targetTexture = rt;
             _cam = cam;
             _rt = rt;
-            _baseSize = Mathf.Max(1f, Mathf.Max(sd.Width, sd.Height) * 0.6f);
+            _baseSize = 0f;
+            _rtAspFixed = false;
             PlaceCamera(sd);
         }
 
@@ -944,7 +996,7 @@ namespace ThornSinGallery
         {
             if (_cam == null || _sa == null) return;
             var pos = new Vector3(0f, 3000f, -10f);
-            float size = _baseSize / Mathf.Max(1f, _zoom);
+            float size = (_baseSize > 0.001f ? _baseSize : 1f) / Mathf.Max(1f, _zoom);
             try
             {
                 var mr = _spineGo != null ? _spineGo.GetComponent<MeshRenderer>() : null;
@@ -954,17 +1006,25 @@ namespace ThornSinGallery
                     if (b.size.x > 0.001f && b.size.y > 0.001f)
                     {
                         pos = new Vector3(b.center.x, b.center.y, b.center.z - 10f);
-                        float asp = Mathf.Clamp(b.size.x / b.size.y, 0.33f, 2.4f);
-                        if (_rt == null || Mathf.Abs(asp - _rtAsp) > 0.01f)
+                        float asp = _rtAspFixed ? _rtAsp : Mathf.Clamp(b.size.x / b.size.y, 0.33f, 2.4f);
+                        if (_rt == null || !_rtAspFixed)
                         {
                             _rtAsp = asp;
+                            _rtAspFixed = true;
                             _rtH = 1024;
                             _rtW = Mathf.Clamp(Mathf.RoundToInt(1024f * asp), 512, 2048);
                             if (_rt != null) { try { _rt.Release(); } catch { } }
                             _rt = new RenderTexture(_rtW, _rtH, 24);
                             _cam.targetTexture = _rt;
                         }
-                        size = Mathf.Max(0.05f, Mathf.Max(b.size.y * 0.55f, b.size.x * 0.55f / _rtAsp));
+                        if (_baseSize <= 0.001f)
+                        {
+                            _baseSize = Mathf.Max(0.05f, Mathf.Max(b.size.y * 0.8f, b.size.x * 0.8f / asp));
+                        }
+                        if (!_demoMode)
+                        {
+                            size = _baseSize / Mathf.Max(1f, _zoom);
+                        }
                     }
                 }
             }
@@ -984,7 +1044,6 @@ namespace ThornSinGallery
                     _cam.targetTexture = _rt;
                 }
             }
-            _baseSize = size;
             _cam.transform.position = pos;
             _cam.orthographicSize = size;
         }
@@ -999,6 +1058,8 @@ namespace ThornSinGallery
             _sa = null;
             if (_cam != null) { _cam.targetTexture = null; Object.Destroy(_cam.gameObject); _cam = null; }
             if (_rt != null) { Object.Destroy(_rt); _rt = null; }
+            _baseSize = 0f;
+            _rtAsp = 0f;
             if (_hasCurrent)
             {
                 Addressables.Release(_current);
@@ -1048,7 +1109,7 @@ namespace ThornSinGallery
         {
             _demoSeq.Clear();
             if (_animNames == null || _animNames.Count == 0) return;
-            string[] keys = { "attack", "skill", "combo", "dash", "run", "hurt", "hit", "idle" };
+            string[] keys = { "loop", "cum", "start", "idle", "end", "full", "run" };
             foreach (var k in keys)
             {
                 for (int i = 0; i < _animNames.Count; i++)
@@ -1104,11 +1165,27 @@ namespace ThornSinGallery
             {
                 _sa.AnimationState.SetAnimation(0, a, true);
                 _playing = a;
+                PlayHeuristicSfx(a);
             }
             catch (System.Exception e)
             {
                 Diag("PlayAnim.ERR", Ex(e));
             }
+        }
+
+        private void PlayHeuristicSfx(string animName)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(animName) || GalleryAudio.Instance == null) return;
+                string n = animName.ToLower();
+                if (n.IndexOf("attack") >= 0) GalleryAudio.Instance.PlayNamed("attack", "sfx");
+                else if (n.IndexOf("skill") >= 0) GalleryAudio.Instance.PlayNamed("skill", "sfx");
+                else if (n.IndexOf("dash") >= 0) GalleryAudio.Instance.PlayNamed("dash", "sfx");
+                else if (n.IndexOf("hit") >= 0 || n.IndexOf("hurt") >= 0) GalleryAudio.Instance.PlayNamed("hit", "sfx");
+                else if (n.IndexOf("step") >= 0 || n.IndexOf("foot") >= 0) GalleryAudio.Instance.PlayNamed("footstep", "sfx");
+            }
+            catch { }
         }
 
         private string PickDefaultAnim()
