@@ -1,4 +1,4 @@
-// GalleryBehaviour.cs | dsh-agent | bepinex_gallery | in-game gallery UI + spine playback
+﻿// GalleryBehaviour.cs | dsh-agent | bepinex_gallery | in-game gallery UI + spine playback
 // revision history:
 // 2026-12-01: initial version - F9 panel, Addressables load, SkeletonGraphic viewer
 // 2026-12-01: switch input to Input System keyboard, add exception logging, test-panel default on
@@ -229,6 +229,7 @@ namespace ThornSinGallery
 
         private bool _soundProbeDone;
         private bool _demoMode;
+        private float _demoSize, _demoCx, _demoCy;
         private readonly System.Collections.Generic.List<string> _demoSeq = new System.Collections.Generic.List<string>();
         private int _demoIdx = -1;
         private float _demoSpeed = 1f;
@@ -943,7 +944,7 @@ namespace ThornSinGallery
         {
             if (_cam == null || _sa == null) return;
             var pos = new Vector3(0f, 3000f, -10f);
-            float size = _baseSize * (_demoMode ? 1.3f : 1f) / Mathf.Max(1f, _zoom);
+            float size = _baseSize / Mathf.Max(1f, _zoom);
             try
             {
                 var mr = _spineGo != null ? _spineGo.GetComponent<MeshRenderer>() : null;
@@ -968,6 +969,21 @@ namespace ThornSinGallery
                 }
             }
             catch (System.Exception e) { Diag("cam.bounds.ERR", Ex(e)); }
+            if (_demoMode && _demoSize > 0f)
+            {
+                size = _demoSize * 0.7f / Mathf.Max(1f, _zoom);
+                pos = new Vector3(_demoCx, _demoCy, pos.z);
+                float dasp = 1.6f;
+                if (_rt == null || Mathf.Abs(dasp - _rtAsp) > 0.01f)
+                {
+                    _rtAsp = dasp;
+                    _rtH = 720;
+                    _rtW = Mathf.RoundToInt(720f * dasp);
+                    if (_rt != null) { try { _rt.Release(); } catch { } }
+                    _rt = new RenderTexture(_rtW, _rtH, 24);
+                    _cam.targetTexture = _rt;
+                }
+            }
             _baseSize = size;
             _cam.transform.position = pos;
             _cam.orthographicSize = size;
@@ -1008,6 +1024,15 @@ namespace ThornSinGallery
             {
                 BuildDemoSeq();
                 _demoIdx = -1;
+                var mr0 = _sa != null ? _sa.GetComponent<MeshRenderer>() : null;
+                if (mr0 != null)
+                {
+                    var bb = mr0.bounds;
+                    _demoSize = Mathf.Max(0.1f, Mathf.Max(bb.size.x, bb.size.y));
+                    _demoCx = bb.center.x;
+                    _demoCy = bb.center.y;
+                }
+                FitView();
                 DemoNext();
                 _log.LogInfo("demo on, seq=" + _demoSeq.Count);
             }
@@ -1022,20 +1047,21 @@ namespace ThornSinGallery
         private void BuildDemoSeq()
         {
             _demoSeq.Clear();
-            string[] keys = { "attack", "skill", "combo", "dash", "run", "hit", "hurt", "idle" };
-            for (int k = 0; k < keys.Length; k++)
+            if (_animNames == null || _animNames.Count == 0) return;
+            string[] keys = { "attack", "skill", "combo", "dash", "run", "hurt", "hit", "idle" };
+            foreach (var k in keys)
             {
-                for (int i = 0; i < _animNames.Count && _demoSeq.Count < 24; i++)
+                for (int i = 0; i < _animNames.Count; i++)
                 {
                     string n = _animNames[i];
-                    if (n == null || n.StartsWith("test")) continue;
-                    if (n.ToLowerInvariant().Contains(keys[k]) && !_demoSeq.Contains(n)) _demoSeq.Add(n);
+                    if (string.IsNullOrEmpty(n)) continue;
+                    if (n.ToLower().IndexOf(k) < 0) continue;
+                    if (_demoSeq.Contains(n)) continue;
+                    _demoSeq.Add(n);
+                    if (_demoSeq.Count >= 24) return;
                 }
             }
-            if (_demoSeq.Count == 0)
-            {
-                for (int i = 0; i < _animNames.Count && _demoSeq.Count < 12; i++) _demoSeq.Add(_animNames[i]);
-            }
+            if (_demoSeq.Count == 0) _demoSeq.Add(_animNames[0]);
         }
 
         private void DemoNext()
@@ -1054,7 +1080,6 @@ namespace ThornSinGallery
                 Spine.Animation anim = _sd != null ? _sd.FindAnimation(a) : null;
                 if (anim != null && anim.Duration > 0.05f) dur = anim.Duration;
                 _demoUntil = Time.time + dur / Mathf.Max(0.1f, _demoSpeed);
-                _refitAt = Time.frameCount + 2;
             }
             catch (System.Exception e) { Diag("demo.ERR", Ex(e)); }
         }
@@ -1208,3 +1233,5 @@ namespace ThornSinGallery
         }
     }
 }
+
+

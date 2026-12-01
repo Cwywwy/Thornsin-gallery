@@ -2,7 +2,7 @@
 
 ## 2026-12-01（迭代 5）
 
-- 战斗演示模式：`G` 开关，按 attack / skill / combo / dash / run / hurt / idle 关键字挑出最多 24 条动画循环演示（`F` 循环 0.5×/1×/1.5×/2×，`_refitAt` 每次切换自动重构相机并留 30% 余量），HUD 显示 `DEMO i/N 动画名 速度`；进入组会被自动退出。
+- 战斗演示模式：`G` 开关，按 attack / skill / combo / dash / run / hurt / idle 关键字挑出最多 24 条动画循环演示（`F` 循环 0.5×/1×/1.5×/2×，演示固定 16:9 取景），HUD 显示 `DEMO i/N 动画名 速度`；进入组会被自动退出。
 - 桌面/网页分层皮肤：新增 `gallery_core/build_combo_skins.py`，把每组的 `default` + `_fullskin/_origin` + 各分类选中项合并成 `gallery.combo` 皮肤副本（`skeleton.combo.json` + `skins.json`），网页播放器按 `skin: "gallery.combo"` 渲染——修掉了网页/桌面端「default 皮肤没有腿」的问题；`check_combo.js` 校验 75/75 通过。
 - 网页默认动画：`pickDefaultAnim()` 优先 `idle`/`idle_birth`/`normal_idle`/`mix_normal`/`run`，避免首帧是测试动画。
 - 新增无头验证工具 `gallery_core/cd_shot.js`（CDP：打开页面、点击卡片、截图）与 `bepinex_gallery/tools/desktop_test.ps1`（启动桌面版、按 DPI 缩放截图）。
